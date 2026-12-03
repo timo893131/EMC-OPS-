@@ -67,6 +67,9 @@ def detect(filename: str, text: str) -> Importer:
     for imp in _REGISTRY.values():
         if imp.sniff(head):
             return imp
+    by_ext = [imp for imp in _REGISTRY.values() if ext in imp.extensions]
+    if len(by_ext) == 1:  # let the importer report precise column errors
+        return by_ext[0]
     raise ImportValidationError([RowError(1, "*", "unrecognised file format")])
 
 

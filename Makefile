@@ -1,7 +1,7 @@
 PY ?= python
 DEMO_DIR ?= data/demo
 
-.PHONY: help install demo-data validate-limits test cov lint format typecheck check bench eval
+.PHONY: help install demo-data validate-limits test cov lint format typecheck check bench
 
 help:
 	@grep -E '^[a-z-]+:' Makefile | cut -d: -f1
@@ -33,3 +33,6 @@ typecheck:
 	mypy
 
 check: lint typecheck test
+
+bench:
+	$(PY) scripts/bench.py

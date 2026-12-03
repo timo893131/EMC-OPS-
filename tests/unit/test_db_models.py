@@ -55,3 +55,4 @@ def test_roundtrip() -> None:
         assert got.points[0].level == Decimal("31.250")
         assert got.imported_at is not None
         assert s.scalars(select(Case)).one().tags == ["x"]
+    engine.dispose()
