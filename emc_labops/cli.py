@@ -208,6 +208,38 @@ def cmd_validate_limits(args: argparse.Namespace) -> int:
     return 1 if bad else 0
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    from emc_labops.api.app import create_app
+
+    uvicorn.run(
+        create_app(demo_dir=Path(args.demo_dir)),
+        host=args.host,
+        port=args.port,
+        log_level="warning",
+    )
+    return 0
+
+
+def cmd_seed_demo(args: argparse.Namespace) -> int:
+    from emc_labops.services import LabOps
+
+    ops = LabOps(load_settings())
+    ops.init()
+    n = ops.seed_demo(Path(args.demo_dir))
+    print(f"imported {n} demo run(s) into {ops.settings.database_url}")
+    return 0
+
+
+def cmd_demo_data(args: argparse.Namespace) -> int:
+    from emc_labops import demo
+
+    runs = demo.generate(Path(args.out))
+    print(f"wrote {len(runs)} runs to {args.out}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="emc-labops", description="EMC LabOps command line")
     sub = ap.add_subparsers(dest="command", required=True)
@@ -235,6 +267,20 @@ def build_parser() -> argparse.ArgumentParser:
     h.add_argument("freq_mhz")
     h.add_argument("--rbw", type=float, default=120e3, help="RBW in Hz (default 120 kHz)")
     h.set_defaults(func=cmd_harmonics)
+
+    sv = sub.add_parser("serve", help="run the web service")
+    sv.add_argument("--host", default="127.0.0.1")
+    sv.add_argument("--port", type=int, default=8000)
+    sv.add_argument("--demo-dir", default="data/demo")
+    sv.set_defaults(func=cmd_serve)
+
+    sd = sub.add_parser("seed-demo", help="migrate the DB and import the synthetic demo data")
+    sd.add_argument("--demo-dir", default="data/demo")
+    sd.set_defaults(func=cmd_seed_demo)
+
+    dd = sub.add_parser("demo-data", help="generate synthetic demo data files")
+    dd.add_argument("--out", default="data/demo")
+    dd.set_defaults(func=cmd_demo_data)
     return ap
 
 

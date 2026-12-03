@@ -20,9 +20,13 @@ class Settings(BaseModel):
     database_url: str = "sqlite:///data/emc_labops.db"
     llm_enabled: bool = False
     top_n: int = 10
-    peak_min_spacing_hz: Decimal = Decimal("1e6")
+    peak_min_spacing_hz: Decimal = Decimal(0)
+    peak_min_spacing_rel: Decimal = Decimal("0.005")
     harmonic_max_order: int = 200
     clocks: list[Clock] = Field(default_factory=list)
+    max_upload_mb: int = 20
+    seed_demo: bool = False
+    log_json: bool = True
 
 
 _ENV = {
@@ -30,6 +34,9 @@ _ENV = {
     "EMC_LABOPS_LIMITS_DIR": "limits_dir",
     "EMC_LABOPS_DATABASE_URL": "database_url",
     "EMC_LABOPS_LLM_ENABLED": "llm_enabled",
+    "EMC_LABOPS_MAX_UPLOAD_MB": "max_upload_mb",
+    "EMC_LABOPS_SEED_DEMO": "seed_demo",
+    "EMC_LABOPS_LOG_JSON": "log_json",
 }
 
 

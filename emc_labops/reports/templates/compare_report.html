@@ -1,0 +1,32 @@
+{% extends "_base.html" %}
+{% block title %}EMC rework verification {{ b.run.run_id }} → {{ a.run.run_id }}{% endblock %}
+{% block body %}
+<h1>Rework verification — {{ b.run.run_id }} → {{ a.run.run_id }}</h1>
+<p><span class="verdict {{ b.evaluation.verdict }}">{{ b.evaluation.verdict }}</span> →
+   <span class="verdict {{ a.evaluation.verdict }}">{{ a.evaluation.verdict }}</span>
+   &nbsp;worst margin <b>{{ b.evaluation.min_margin_db | db }} dB → {{ a.evaluation.min_margin_db | db }} dB</b>
+   (change {{ cmp.worst_margin_change_db | db }} dB)</p>
+<p>{{ cmp.summary() }}</p>
+<h2>Runs</h2>
+<table>
+  <tr><th></th><th>Before</th><th>After</th></tr>
+  <tr><td>Run</td><td>{{ b.run.run_id }}</td><td>{{ a.run.run_id }}</td></tr>
+  <tr><td>Product / build</td><td>{{ b.run.product }} / {{ b.run.build }}</td><td>{{ a.run.product }} / {{ a.run.build }}</td></tr>
+  <tr><td>Date</td><td>{{ b.run.date }}</td><td>{{ a.run.date }}</td></tr>
+  <tr><td>Notes</td><td>{{ b.run.notes }}</td><td>{{ a.run.notes }}</td></tr>
+  <tr><td>Limits</td><td colspan="2">{{ a.table.name }} — {{ a.table.source }} — {{ a.table.verify_notice }}</td></tr>
+</table>
+<h2>Spectrum overlay and Δ (after − before)</h2>
+{{ chart | safe }}
+<h2>Worst points after rework</h2>
+{% with entries = a.evaluation.worst %}{% include "_worst.html" %}{% endwith %}
+<h2>Worst points before rework</h2>
+{% with entries = b.evaluation.worst %}{% include "_worst.html" %}{% endwith %}
+{% if cmp.new_peaks %}<h2>New peaks</h2>{% with entries = cmp.new_peaks %}{% include "_worst.html" %}{% endwith %}{% endif %}
+{% if cmp.disappeared_peaks %}<h2>Disappeared peaks</h2>{% with entries = cmp.disappeared_peaks %}{% include "_worst.html" %}{% endwith %}{% endif %}
+{% endblock %}
+{% block trace %}
+  <tr><td>Before file</td><td>{{ b.run.source_filename }} — <span class="mono">{{ b.run.source_sha256 }}</span></td></tr>
+  <tr><td>After file</td><td>{{ a.run.source_filename }} — <span class="mono">{{ a.run.source_sha256 }}</span></td></tr>
+  <tr><td>Aligned points</td><td>{{ cmp.deltas | length }}</td></tr>
+{% endblock %}

@@ -1,0 +1,35 @@
+# One-command start:  docker compose up
+# Then open http://localhost:8000  (API docs at /docs)
+services:
+  app:
+    build: .
+    image: emc-labops:local
+    ports:
+      - "${EMC_LABOPS_PORT:-8000}:8000"
+    environment:
+      EMC_LABOPS_DATABASE_URL: ${EMC_LABOPS_DATABASE_URL:-sqlite:////data/emc_labops.db}
+      EMC_LABOPS_SEED_DEMO: ${EMC_LABOPS_SEED_DEMO:-true}
+      EMC_LABOPS_GUARD_BAND_DB: ${EMC_LABOPS_GUARD_BAND_DB:-3}
+      EMC_LABOPS_MAX_UPLOAD_MB: ${EMC_LABOPS_MAX_UPLOAD_MB:-20}
+      EMC_LABOPS_LLM_ENABLED: ${EMC_LABOPS_LLM_ENABLED:-false}
+    volumes:
+      - labops-data:/data
+    restart: unless-stopped
+
+  # Optional PostgreSQL instead of SQLite:
+  #   set POSTGRES_PASSWORD and
+  #   EMC_LABOPS_DATABASE_URL=postgresql+psycopg://labops:<password>@postgres:5432/labops
+  #   in .env, then: docker compose --profile postgres up
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: labops
+      POSTGRES_DB: labops
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+
+volumes:
+  labops-data:
+  pg-data:

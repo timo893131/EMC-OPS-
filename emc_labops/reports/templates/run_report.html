@@ -1,0 +1,33 @@
+{% extends "_base.html" %}
+{% block title %}EMC report {{ run.run_id }}{% endblock %}
+{% block body %}
+<h1>EMC emission report — {{ run.run_id }}</h1>
+<p><span class="verdict {{ ev.verdict }}">{{ ev.verdict }}</span>
+ &nbsp;worst margin <b>{{ ev.min_margin_db | db }} dB</b>, guard band {{ ev.guard_band_db }} dB,
+ {{ ev.failures | length }} final reading(s) over limit,
+ {{ ev.needs_final | length }} PK peak(s) needing QP/AV re-measurement.</p>
+<h2>Run</h2>
+<table class="meta">
+  <tr><td>Product / build</td><td>{{ run.product }} / {{ run.build }}</td></tr>
+  <tr><td>Test</td><td>{{ run.test_type }}{% if run.distance_m %} @ {{ run.distance_m | float }} m{% endif %}</td></tr>
+  <tr><td>Standard</td><td>{{ run.standard }} Class {{ run.limit_class }}</td></tr>
+  <tr><td>Date</td><td>{{ run.date }}</td></tr>
+  {% if run.parent_run_id %}<tr><td>Rework of</td><td>{{ run.parent_run_id }}</td></tr>{% endif %}
+  <tr><td>Notes</td><td>{{ run.notes }}</td></tr>
+</table>
+<h2>Spectrum</h2>
+{{ chart | safe }}
+<h2>Worst {{ ev.worst | length }} points</h2>
+{% with entries = ev.worst %}{% include "_worst.html" %}{% endwith %}
+<h2>Limit table</h2>
+<table class="meta">
+  <tr><td>Table</td><td>{{ table.name }} ({{ ra.table_key }})</td></tr>
+  <tr><td>Source</td><td>{{ table.source }}</td></tr>
+  <tr><td>Notice</td><td>{{ table.verify_notice }}</td></tr>
+</table>
+{% endblock %}
+{% block trace %}
+  <tr><td>Source file</td><td>{{ run.source_filename }} ({{ run.importer }}, {{ ra.points | length }} points)</td></tr>
+  <tr><td>SHA-256</td><td class="mono">{{ run.source_sha256 }}</td></tr>
+  <tr><td>Imported</td><td>{{ run.imported_at }} with EMC LabOps {{ run.tool_version }}</td></tr>
+{% endblock %}

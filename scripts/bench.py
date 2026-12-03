@@ -10,12 +10,10 @@ import argparse
 import json
 import platform
 import statistics
-import sys
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
 
 from emc_labops.core.limits import load_limit_dir, select_table  # noqa: E402
 from emc_labops.core.margin import evaluate  # noqa: E402
@@ -29,7 +27,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--repeat", type=int, default=5)
     args = ap.parse_args(argv)
     if not args.file.exists():
-        import generate_demo_data
+        from emc_labops import demo as generate_demo_data
 
         generate_demo_data.generate(ROOT / "data/demo")
     meta = load_meta(args.file.with_suffix(".yaml"))

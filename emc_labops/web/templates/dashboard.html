@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}趨勢{% endblock %}
+{% block head %}<script src="/static/plotly.min.js"></script>{% endblock %}
+{% block body %}
+<h1>各 build 最差 Margin 趨勢</h1>
+<div class="card"><div id="trend"></div></div>
+<script>(function(){const f={{ figure | safe }};Plotly.newPlot('trend',f.data,f.layout,{responsive:true});})();</script>
+<div class="card"><table><tr><th>產品</th><th>類型</th>{% for b in builds %}<th>{{ b }}</th>{% endfor %}</tr>
+{% for (p, t), pts in series.items() %}<tr><td>{{ p }}</td><td>{{ t }}</td>
+{% for b in builds %}<td>{% for x in pts if x.build == b %}<a href="/ui/runs/{{ x.run_id }}"><span class="badge {{ x.verdict }}">{{ x.min_margin_db | db }}</span></a>{% endfor %}</td>{% endfor %}</tr>{% endfor %}
+</table><p class="muted">不含重工量測（有 parent_run_id 者）。</p></div>
+{% endblock %}

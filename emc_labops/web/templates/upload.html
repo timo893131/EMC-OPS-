@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}上傳{% endblock %}
+{% block body %}
+<h1>上傳量測</h1>
+{% if errors or message %}<div class="card error"><b>{{ message }}</b>
+{% if errors %}<table><tr><th>列</th><th>欄</th><th>原因</th></tr>
+{% for e in errors %}<tr><td class="num">{{ e.row }}</td><td>{{ e.column }}</td><td>{{ e.reason }}</td></tr>{% endfor %}</table>{% endif %}
+</div>{% endif %}
+<form class="card" method="post" action="/ui/upload" enctype="multipart/form-data">
+  <p>掃描檔（標準 CSV 或模擬儀器格式 .dat/.txt/.asc，上限 {{ max_mb }} MB）與中繼資料 YAML。也可不給 YAML，直接填下方欄位（欄位值會覆蓋 YAML）。</p>
+  <div class="grid">
+    <label>掃描檔 *<input type="file" name="scan" accept=".csv,.dat,.txt,.asc" required></label>
+    <label>中繼資料 YAML<input type="file" name="meta" accept=".yaml,.yml"></label>
+    <label>run_id<input name="run_id" placeholder="AUR-EVT-RE"></label>
+    <label>product<input name="product"></label>
+    <label>build<input name="build" placeholder="EVT"></label>
+    <label>test_type<select name="test_type"><option value=""></option><option>RE</option><option>CE</option></select></label>
+    <label>standard<select name="standard"><option value=""></option><option>CISPR 32</option><option>FCC Part 15</option></select></label>
+    <label>class<input name="class" placeholder="B"></label>
+    <label>distance_m<input name="distance_m" placeholder="3"></label>
+    <label>date<input type="date" name="date"></label>
+    <label>parent_run_id<input name="parent_run_id" placeholder="重工前的 run"></label>
+    <label>notes<input name="notes"></label>
+  </div>
+  <p><button>上傳並分析</button></p>
+</form>
+{% endblock %}

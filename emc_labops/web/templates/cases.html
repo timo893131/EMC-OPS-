@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}案例庫{% endblock %}
+{% block body %}
+<h1>除錯案例庫</h1>
+<form class="inline card" method="get"><label>搜尋<input name="q" value="{{ q }}" size="40" placeholder="USB3 2.4 GHz"></label><button>搜尋</button></form>
+{% if message %}<div class="card">{{ message }}</div>{% endif %}
+<div class="card"><table>
+<tr><th>ID</th><th>標題</th><th>類型</th><th>頻率 (MHz)</th><th>懷疑來源</th><th>對策</th><th class="num">改善 dB</th><th>標籤</th>{% if q %}<th class="num">分數</th>{% endif %}</tr>
+{% for c, score in rows %}<tr><td>{{ c.case_id }}</td><td><b>{{ c.title }}</b><div class="muted">{{ c.symptom }}</div></td><td>{{ c.test_type }}</td>
+<td>{% for f in c.freq_hz_list %}{{ f | mhz }} {% endfor %}</td><td>{{ c.suspected_source }}</td><td>{{ c.actions }}</td>
+<td class="num">{{ c.result_delta_db if c.result_delta_db is not none else '' }}</td><td>{{ c.tags | join(', ') }}</td>{% if q %}<td class="num">{{ '%.1f' % score }}</td>{% endif %}</tr>
+{% else %}<tr><td colspan="9">沒有符合的案例。</td></tr>{% endfor %}
+</table></div>
+<form class="card" method="post" action="/ui/cases/new">
+<h2>新增案例</h2>
+<div class="grid">
+<label>標題 *<input name="title" required></label><label>類型 *<select name="test_type"><option>RE</option><option>CE</option></select></label>
+<label>頻率 MHz（逗號分隔）<input name="freqs_mhz" placeholder="240, 336"></label><label>懷疑來源<input name="suspected_source"></label>
+<label>改善量 dB<input name="result_delta_db"></label><label>連結 run（逗號分隔）<input name="linked_run_ids"></label>
+<label>標籤（逗號分隔）<input name="tags"></label>
+</div>
+<label>現象 *<textarea name="symptom" rows="2" required></textarea></label>
+<label>假設<textarea name="hypothesis" rows="2"></textarea></label>
+<label>對策<textarea name="actions" rows="2"></textarea></label>
+<p><button>新增</button></p>
+</form>
+{% endblock %}

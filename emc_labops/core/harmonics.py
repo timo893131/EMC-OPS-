@@ -18,7 +18,7 @@ from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from emc_labops.core.types import to_decimal
+from emc_labops.core.types import TestType, to_decimal
 
 PPM = Decimal("1e-6")
 
@@ -29,6 +29,8 @@ class Clock(BaseModel):
     name: str = Field(min_length=1)
     f0_hz: Decimal = Field(gt=0)
     ssc_ppm: Decimal = Field(default=Decimal(0), ge=0)
+    # which test types this clock is a plausible source for (e.g. DC-DC switching: CE only)
+    test_types: tuple[TestType, ...] = (TestType.RE, TestType.CE)
 
 
 @dataclass(frozen=True, slots=True)

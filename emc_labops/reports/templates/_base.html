@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}{% endblock %}</title>
+<style>
+  @page { size: A4; margin: 14mm 12mm; @bottom-right { content: "page " counter(page) " / " counter(pages); font-size: 8pt; } }
+  body { font-family: "DejaVu Sans", "Noto Sans CJK TC", "WenQuanYi Zen Hei", sans-serif; font-size: 9.5pt; color: #222; }
+  h1 { font-size: 15pt; margin: 0 0 4px; } h2 { font-size: 11.5pt; margin: 14px 0 4px; border-bottom: 1px solid #ccc; }
+  table { border-collapse: collapse; width: 100%; margin: 4px 0; }
+  th, td { border: 1px solid #ccc; padding: 2px 5px; text-align: left; }
+  th { background: #f2f2f2; } td.num { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+  tr.over td { background: #ffd7d7; }
+  .verdict { display: inline-block; padding: 3px 10px; font-weight: bold; border-radius: 3px; color: #fff; }
+  .PASS { background: #2e7d32; } .MARGINAL { background: #f9a825; color: #222; }
+  .NEEDS_QP { background: #6a1b9a; } .FAIL { background: #c62828; }
+  .meta td:first-child { width: 28%; color: #555; }
+  .note { font-size: 8pt; color: #555; } svg { width: 100%; height: auto; }
+  .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 8pt; word-break: break-all; }
+</style>
+</head>
+<body>
+{% block body %}{% endblock %}
+<h2>Traceability</h2>
+<table class="meta">
+  {% block trace %}{% endblock %}
+  <tr><td>Generated</td><td>{{ generated_at }}</td></tr>
+  <tr><td>Tool</td><td>EMC LabOps {{ version }}</td></tr>
+</table>
+<p class="note">Limit values are reference data and must be verified against the official standard (需以正式標準核對).
+Harmonic source hints, where shown, are candidates only (推測).</p>
+</body>
+</html>

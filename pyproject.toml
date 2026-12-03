@@ -14,6 +14,15 @@ dependencies = [
   "pyyaml>=6.0",
   "sqlalchemy>=2.0",
   "numpy>=1.26",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "jinja2>=3.1",
+  "python-multipart>=0.0.9",
+  "alembic>=1.13",
+  "plotly>=5.20",
+  "matplotlib>=3.8",
+  "openpyxl>=3.1",
+  "weasyprint>=61",
 ]
 
 [project.optional-dependencies]
@@ -24,7 +33,9 @@ dev = [
   "ruff>=0.5",
   "mypy>=1.10",
   "types-PyYAML",
+  "httpx>=0.27",
 ]
+postgres = ["psycopg[binary]>=3.1"]
 
 [project.scripts]
 emc-labops = "emc_labops.cli:main"
@@ -32,9 +43,19 @@ emc-labops = "emc_labops.cli:main"
 [tool.setuptools.packages.find]
 include = ["emc_labops*"]
 
+[tool.setuptools.package-data]
+emc_labops = [
+  "db/migrations/*.mako",
+  "web/templates/*.html",
+  "web/static/*",
+  "reports/templates/*.html",
+  "demo_cases.yaml",
+]
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+extend-exclude = ["emc_labops/db/migrations/versions"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM"]

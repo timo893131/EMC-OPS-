@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}問答{% endblock %}
+{% block body %}
+<h1>問答</h1>
+<div class="card"><p class="muted">M2 版本：以關鍵字擷取案例片段並附引用。M3 會換成混合檢索 RAG（BM25＋向量）並支援可選的 LLM 回答；找不到依據時會明確拒答。</p>
+<form class="inline" method="get"><label>問題<input name="q" value="{{ q }}" size="60" placeholder="USB3 附近 2.4 GHz 超標怎麼處理過"></label><button>查詢</button></form></div>
+{% if q %}<div class="card">
+{% if rows %}{% for c, score in rows %}<p><b>[{{ c.case_id }}]</b> {{ c.title }} — {{ c.actions }} <span class="muted">（改善 {{ c.result_delta_db }} dB；分數 {{ '%.1f' % score }}）</span></p>{% endfor %}
+{% else %}<p>資料庫中找不到依據。</p>{% endif %}
+</div>{% endif %}
+{% endblock %}

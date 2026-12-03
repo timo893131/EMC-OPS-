@@ -3,9 +3,9 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-import generate_demo_data
 import yaml
 
+from emc_labops import demo as generate_demo_data
 from emc_labops.core.meta import load_meta
 from emc_labops.importers import import_file
 

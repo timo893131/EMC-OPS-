@@ -1,0 +1,12 @@
+<table>
+  <tr><th>#</th><th>Freq (MHz)</th><th>Det</th><th>Pol</th><th>Level</th><th>Limit</th><th>Margin (dB)</th><th>Note</th></tr>
+  {% for e in entries %}
+  <tr class="{{ 'over' if e.margin_db < 0 else '' }}">
+    <td class="num">{{ loop.index }}</td><td class="num">{{ e.frequency_hz | mhz }}</td>
+    <td>{{ e.point.detector }}</td><td>{{ e.point.polarization or '-' }}</td>
+    <td class="num">{{ '%.2f' % e.point.level }}</td><td class="num">{{ e.limit_detector }} {{ '%.2f' % e.limit_db }}</td>
+    <td class="num">{{ e.margin_db | db }}</td>
+    <td>{% if e.kind == 'pk_screen' %}{% if e.margin_db < 0 %}PK over {{ e.limit_detector }} limit — {{ e.limit_detector }} re-measurement needed{% else %}PK vs {{ e.limit_detector }} limit (no {{ e.limit_detector }} reading){% endif %}{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="8">no points within limit range</td></tr>{% endfor %}
+</table>
