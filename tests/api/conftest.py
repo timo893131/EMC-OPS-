@@ -27,6 +27,7 @@ def client(
     app = create_app(settings, demo_dir=demo_dir)
     with TestClient(app) as c:
         yield c
+    app.state.labops.db.engine.dispose()
 
 
 @pytest.fixture()
@@ -38,5 +39,7 @@ def empty_client(tmp_path: Path, root: Path) -> Iterator[TestClient]:
             "limits_dir": root / "limits",
         }
     )
-    with TestClient(create_app(settings)) as c:
+    app = create_app(settings)
+    with TestClient(app) as c:
         yield c
+    app.state.labops.db.engine.dispose()

@@ -5,10 +5,35 @@ compute margins and PASS / MARGINAL / NEEDS_QP / FAIL, compare before/after rewo
 clock-harmonic source candidates, and (later milestones) reports, RAG case search and an MCP
 server.
 
-> **Status:** M0 (skeleton) and M1 (analysis core + CLI) done. Web service, reports, RAG and
-> MCP follow. **All demo data is synthetic** (fictional products, generated spectra).
+> **Status:** M0 (skeleton), M1 (analysis core + CLI) and M2 (web service, reports, Docker)
+> done. RAG and MCP follow in M3. **All demo data is synthetic** (fictional products,
+> generated spectra).
 
-## Quick start (CLI)
+## Quick start (Docker)
+
+```bash
+docker compose up
+```
+
+Open <http://localhost:8000>. On first start the synthetic demo data (21 runs, 12 cases) is
+generated and imported. API docs: <http://localhost:8000/docs>. Deployment details, PostgreSQL
+and restricted-network builds: [`docs/deploy.md`](docs/deploy.md).
+
+| Page | Path |
+|---|---|
+| Run list (verdict, worst margin) | `/` |
+| Upload | `/ui/upload` |
+| Run detail: spectrum + limits + exceedances, worst N, harmonic hints, report downloads | `/ui/runs/{id}` |
+| Before/after compare with Δ dB | `/ui/compare` |
+| Worst-margin trend by build | `/ui/dashboard` |
+| Case library / Q&A (keyword until M3) | `/ui/cases`, `/ui/ask` |
+
+REST API: `POST /runs`, `GET /runs`, `GET /runs/{id}`, `GET /runs/{id}/analysis`,
+`GET /compare?before=&after=`, `GET /runs/{id}/harmonics`, `POST /cases`,
+`GET /cases/search?q=`, `GET /trend`, `GET /health`; reports at
+`/runs/{id}/report.html|report.pdf|peaks.xlsx` and `/compare/report.html|report.pdf`.
+
+## Quick start (CLI / development)
 
 ```bash
 pip install -e ".[dev]"
@@ -20,6 +45,7 @@ emc-labops harmonics 336
 make check              # ruff + mypy (core) + pytest
 make cov                # coverage
 make bench              # import + analysis timing of a ~10k-point scan
+make serve              # web service on http://127.0.0.1:8000 with demo data
 ```
 
 ## Rules in one place

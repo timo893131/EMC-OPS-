@@ -21,3 +21,13 @@ One line per decision where the spec left room. Newest at the bottom.
 | 2026-12-03 | Compare alignment tolerance `max(larger RBW, 0.1 % f)` per (detector, polarization) trace; new/disappeared peaks use worst-list entries within 6 dB of the limit and a 0.5 % window | Spec default for point alignment; peaks drift more than sweep points between scans. |
 | 2026-12-03 | Harmonic tolerance is symmetric `max(RBW, resolution, n·f0·ssc_ppm·1e-6)`; candidates n ∈ {floor, ceil}(f/f0), capped by `harmonic_max_order` (200) | Simplest testable reading of the spec; covers down- and centre-spread without modelling SSC profile. |
 | 2026-12-03 | Decimal arithmetic in core; numpy only in the demo generator | Spec requires Decimal; 10k points still analyse in ~0.5 s. |
+| 2026-12-03 | REST API at the spec paths (`/runs`, `/compare`, `/cases`…); HTML pages under `/ui/...` (list page at `/`) | Spec paths for API and pages would otherwise collide (`/runs/{id}`, `/compare`). |
+| 2026-12-03 | Plain Jinja2 forms + Plotly; no HTMX | Spec allows "簡單前端"; avoids a CDN dependency. plotly.js is served from the Python package at `/static/plotly.min.js`, so pages work offline. |
+| 2026-12-03 | PDF via WeasyPrint; report charts are static matplotlib SVG | WeasyPrint needs no browser; JS charts cannot render into PDF. SVG keeps the HTML report self-contained. |
+| 2026-12-03 | Golden tests render reports with `chart=False` and a fixed timestamp; the chart is checked separately | SVG bytes vary with the matplotlib version; table/metadata content is what must not regress. |
+| 2026-12-03 | Verdict and worst margin stored on `runs` at import (`summary_*`), recomputed if guard band changes | List and trend pages would otherwise re-analyse every run (~0.5 s each). |
+| 2026-12-03 | Migrations applied by the app on start (`alembic upgrade head` programmatically) | One-command deploy; `alembic.ini` kept for autogenerate during development. |
+| 2026-12-03 | Clock entries may set `test_types` (e.g. DC-DC switching: CE only) | Avoids "400 kHz × 120" style hints on radiated scans. |
+| 2026-12-03 | Upload: basename only, extension whitelist, size limit; files are parsed in memory and never written to disk | Covers path traversal and executable uploads with the smallest surface. |
+| 2026-12-03 | `requirements.lock` generated with `uv pip compile --extra postgres` for Python 3.12 | Reproducible Docker builds; PostgreSQL driver included so switching DB needs only an env var. |
+| 2026-12-03 | Docker base image is an ARG (`PYTHON_IMAGE`, default `python:3.12-slim`) | Lets restricted networks build from a registry mirror without editing the Dockerfile. |

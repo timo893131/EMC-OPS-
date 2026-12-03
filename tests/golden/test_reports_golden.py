@@ -36,6 +36,7 @@ def ops(demo_dir: Path, tmp_path_factory: pytest.TempPathFactory, root: Path) ->
     o.init()
     o.seed_demo(demo_dir)
     yield o
+    o.db.engine.dispose()
 
 
 def _fix(ops: LabOps, *run_ids: str) -> None:

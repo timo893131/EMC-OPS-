@@ -1,7 +1,7 @@
 PY ?= python
 DEMO_DIR ?= data/demo
 
-.PHONY: help install demo-data validate-limits test cov lint format typecheck check bench
+.PHONY: help install demo-data validate-limits test cov lint format typecheck check bench serve seed-demo docker-build up lock
 
 help:
 	@grep -E '^[a-z-]+:' Makefile | cut -d: -f1
@@ -36,3 +36,18 @@ check: lint typecheck test
 
 bench:
 	$(PY) scripts/bench.py
+
+serve:
+	EMC_LABOPS_SEED_DEMO=true $(PY) -m emc_labops.cli serve
+
+seed-demo:
+	$(PY) -m emc_labops.cli seed-demo
+
+docker-build:
+	docker build -t emc-labops:local .
+
+up:
+	docker compose up
+
+lock:
+	uv pip compile pyproject.toml --extra postgres --python-version 3.12 -o requirements.lock
