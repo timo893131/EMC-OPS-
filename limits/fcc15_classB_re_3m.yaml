@@ -1,0 +1,21 @@
+# Source: 47 CFR Part 15 Subpart B, section 15.109 (Class B radiated limits, 3 m),
+#         converted from uV/m to dBuV/m; PK limit above 1 GHz = AV limit + 20 dB (15.35).
+# 需以正式標準核對 / MUST be verified against the current official eCFR text.
+# Upper frequency range depends on the highest internal frequency of the EUT (15.33);
+# 6 GHz is used here as a demo upper bound.
+# Boundary rule: at a segment boundary the stricter (lower) limit applies.
+name: FCC Part 15 Class B RE 3 m
+standard: FCC Part 15
+class: B
+test_type: RE
+distance_m: 3
+unit: dBuV/m
+source: "47 CFR 15.109(a), 15.35(b); converted to dBuV/m"
+verify_notice: "需以正式標準核對 - reference values only, verify against the official regulation"
+segments:
+  - {f_start_hz: 30000000, f_end_hz: 88000000, level_start: 40.0, level_end: 40.0, interp: flat, detector: QP}
+  - {f_start_hz: 88000000, f_end_hz: 216000000, level_start: 43.5, level_end: 43.5, interp: flat, detector: QP}
+  - {f_start_hz: 216000000, f_end_hz: 960000000, level_start: 46.0, level_end: 46.0, interp: flat, detector: QP}
+  - {f_start_hz: 960000000, f_end_hz: 1000000000, level_start: 54.0, level_end: 54.0, interp: flat, detector: QP}
+  - {f_start_hz: 1000000000, f_end_hz: 6000000000, level_start: 54.0, level_end: 54.0, interp: flat, detector: AV}
+  - {f_start_hz: 1000000000, f_end_hz: 6000000000, level_start: 74.0, level_end: 74.0, interp: flat, detector: PK}

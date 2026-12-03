@@ -1,0 +1,19 @@
+# Source: CISPR 32 (Class B conducted emission requirements, AC mains port),
+#         values transcribed from widely published secondary summaries.
+# 需以正式標準核對 / MUST be verified against a legally obtained copy of the official standard.
+# 0.15-0.5 MHz decreases linearly with the logarithm of frequency (interp: log).
+# Boundary rule: at a segment boundary the stricter (lower) limit applies.
+name: CISPR 32 Class B CE (AC mains)
+standard: CISPR 32
+class: B
+test_type: CE
+unit: dBuV
+source: "CISPR 32 Class B conducted limits, AC mains; secondary public summaries"
+verify_notice: "需以正式標準核對 - reference values only, verify against the official standard"
+segments:
+  - {f_start_hz: 150000, f_end_hz: 500000, level_start: 66, level_end: 56, interp: log, detector: QP}
+  - {f_start_hz: 500000, f_end_hz: 5000000, level_start: 56, level_end: 56, interp: flat, detector: QP}
+  - {f_start_hz: 5000000, f_end_hz: 30000000, level_start: 60, level_end: 60, interp: flat, detector: QP}
+  - {f_start_hz: 150000, f_end_hz: 500000, level_start: 56, level_end: 46, interp: log, detector: AV}
+  - {f_start_hz: 500000, f_end_hz: 5000000, level_start: 46, level_end: 46, interp: flat, detector: AV}
+  - {f_start_hz: 5000000, f_end_hz: 30000000, level_start: 50, level_end: 50, interp: flat, detector: AV}

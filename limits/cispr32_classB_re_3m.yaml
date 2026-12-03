@@ -1,0 +1,19 @@
+# Source: CISPR 32 (Class B radiated emission requirements, 3 m measurement distance),
+#         values transcribed from widely published secondary summaries.
+# 需以正式標準核對 / MUST be verified against a legally obtained copy of the official standard.
+# Boundary rule: at a segment boundary the stricter (lower) limit applies.
+name: CISPR 32 Class B RE 3 m
+standard: CISPR 32
+class: B
+test_type: RE
+distance_m: 3
+unit: dBuV/m
+source: "CISPR 32 Class B radiated limits (3 m); secondary public summaries"
+verify_notice: "需以正式標準核對 - reference values only, verify against the official standard"
+segments:
+  - {f_start_hz: 30000000, f_end_hz: 230000000, level_start: 40, level_end: 40, interp: flat, detector: QP}
+  - {f_start_hz: 230000000, f_end_hz: 1000000000, level_start: 47, level_end: 47, interp: flat, detector: QP}
+  - {f_start_hz: 1000000000, f_end_hz: 3000000000, level_start: 50, level_end: 50, interp: flat, detector: AV}
+  - {f_start_hz: 3000000000, f_end_hz: 6000000000, level_start: 54, level_end: 54, interp: flat, detector: AV}
+  - {f_start_hz: 1000000000, f_end_hz: 3000000000, level_start: 70, level_end: 70, interp: flat, detector: PK}
+  - {f_start_hz: 3000000000, f_end_hz: 6000000000, level_start: 74, level_end: 74, interp: flat, detector: PK}

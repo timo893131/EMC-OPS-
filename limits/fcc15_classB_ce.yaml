@@ -1,0 +1,19 @@
+# Source: 47 CFR Part 15 Subpart B, section 15.107(a) (Class B conducted limits, AC power line),
+#         values transcribed from the public regulation text / secondary summaries.
+# 需以正式標準核對 / MUST be verified against the current official eCFR text.
+# 0.15-0.5 MHz decreases linearly with the logarithm of frequency (interp: log).
+# Boundary rule: at a segment boundary the stricter (lower) limit applies.
+name: FCC Part 15 Class B CE (AC power line)
+standard: FCC Part 15
+class: B
+test_type: CE
+unit: dBuV
+source: "47 CFR 15.107(a)"
+verify_notice: "需以正式標準核對 - reference values only, verify against the official standard"
+segments:
+  - {f_start_hz: 150000, f_end_hz: 500000, level_start: 66, level_end: 56, interp: log, detector: QP}
+  - {f_start_hz: 500000, f_end_hz: 5000000, level_start: 56, level_end: 56, interp: flat, detector: QP}
+  - {f_start_hz: 5000000, f_end_hz: 30000000, level_start: 60, level_end: 60, interp: flat, detector: QP}
+  - {f_start_hz: 150000, f_end_hz: 500000, level_start: 56, level_end: 46, interp: log, detector: AV}
+  - {f_start_hz: 500000, f_end_hz: 5000000, level_start: 46, level_end: 46, interp: flat, detector: AV}
+  - {f_start_hz: 5000000, f_end_hz: 30000000, level_start: 50, level_end: 50, interp: flat, detector: AV}
