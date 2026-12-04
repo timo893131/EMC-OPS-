@@ -1,7 +1,7 @@
 """Download the local embedding model once (then everything runs offline).
 
 Fetches the quantised ONNX export of paraphrase-multilingual-MiniLM-L12-v2 (Apache-2.0,
-~120 MB) into ``models/`` by direct file URLs, so no Hugging Face API calls are needed.
+~230 MB) into ``models/`` by direct file URLs, so no Hugging Face API calls are needed.
 
 Usage: python scripts/download_model.py [--dest models]
 """

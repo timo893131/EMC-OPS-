@@ -1,7 +1,7 @@
 PY ?= python
 DEMO_DIR ?= data/demo
 
-.PHONY: help install model eval mcp demo-data validate-limits test cov lint format typecheck check bench serve seed-demo docker-build up lock
+.PHONY: help install model eval eval-bm25 mcp demo-data validate-limits test cov lint format typecheck check bench serve seed-demo docker-build up lock
 
 help:
 	@grep -E '^[a-z-]+:' Makefile | cut -d: -f1
@@ -9,13 +9,17 @@ help:
 install:
 	$(PY) -m pip install -e ".[dev,vectors,llm]"
 
-# Download the local embedding model (~120 MB, once). Without it RAG runs BM25-only.
+# Download the local embedding model (~230 MB, once). Without it RAG runs BM25-only.
 model:
 	$(PY) scripts/download_model.py
 
 # RAG evaluation: Hit@3, citation accuracy, refusal rate -> eval/results/<date>.json
 eval:
 	$(PY) eval/run_eval.py
+
+# Same evaluation with the embedding model disabled (BM25-only), for comparison
+eval-bm25:
+	EMC_LABOPS_EMBEDDING_MODEL_DIR=none $(PY) eval/run_eval.py --suffix=-bm25
 
 # Read-only MCP server on stdio (for Claude Desktop or any MCP client)
 mcp:

@@ -31,6 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=ROOT / "eval" / "results")
     ap.add_argument("--demo-dir", type=Path, default=ROOT / "data" / "demo")
     ap.add_argument("--k", type=int, default=3)
+    ap.add_argument("--suffix", default="", help="appended to the date in the file name")
     args = ap.parse_args(argv)
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -56,7 +57,7 @@ def main(argv: list[str] | None = None) -> int:
     today = dt.date.today().isoformat()
     out = {"date": today, "metrics": report.metrics, "questions": report.questions}
     args.out.mkdir(parents=True, exist_ok=True)
-    path = args.out / f"{today}.json"
+    path = args.out / f"{today}{args.suffix}.json"
     path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     m = report.metrics
     print(f"retrieval mode: {m['retrieval_mode']}  answers: {m['answer_generator']}")

@@ -79,16 +79,20 @@ make serve              # web service on http://127.0.0.1:8000 with demo data
 
 `make eval` runs `eval/questions.yaml` (22 questions written for this project: 17 answerable,
 5 that must be refused) against a fresh database seeded with the demo data and writes
-`eval/results/<date>.json`. Latest result in this repository
-([`eval/results/2026-12-04.json`](eval/results/2026-12-04.json)), **BM25-only mode** (the
-embedding model was not installed for this run), extractive answers:
+`eval/results/<date>.json` (`make eval-bm25` runs the same set with the embedding model
+disabled). Results in this repository, extractive answers, thresholds unchanged between runs:
 
-| Metric | Value |
-|---|---|
-| Hit@3 (an expected source in the top 3) | 1.00 |
-| Citation accuracy (share of citations that are expected sources) | 0.93 |
-| Refusal rate on should-refuse questions | 1.00 |
-| False refusals on answerable questions | 0.12 (2/17: Chinese questions about English-only cases) |
+| Metric | Hybrid ([`2026-12-04.json`](eval/results/2026-12-04.json)) | BM25-only ([`2026-12-04-bm25.json`](eval/results/2026-12-04-bm25.json)) |
+|---|---|---|
+| Hit@3 (an expected source in the top 3) | 1.00 | 1.00 |
+| Citation accuracy (share of citations that are expected sources) | 0.72 | 0.93 |
+| Refusal rate on should-refuse questions | 1.00 | 1.00 |
+| False refusals on answerable questions | 0.00 | 0.12 (2/17) |
+
+Vectors fix the two false refusals (Chinese questions about English-only cases) but cite
+more loosely related chunks: related-but-wrong cases reach cosine 0.55–0.67, just above the
+0.55 grounding threshold, while off-topic questions stay ≤ 0.34. The threshold was set before
+these runs and has not been tuned to this question set.
 
 The set is small and written by the author, so treat the numbers as a regression check,
 not a benchmark.
