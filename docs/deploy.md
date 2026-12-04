@@ -20,8 +20,21 @@ generated demo files. The image contains no data other than the demo generator.
 All settings come from `config.yaml` and can be overridden with environment variables
 (see `.env.example`): `EMC_LABOPS_DATABASE_URL`, `EMC_LABOPS_GUARD_BAND_DB`,
 `EMC_LABOPS_LIMITS_DIR`, `EMC_LABOPS_MAX_UPLOAD_MB`, `EMC_LABOPS_SEED_DEMO`,
-`EMC_LABOPS_LLM_ENABLED`, `EMC_LABOPS_LOG_JSON`. The clock list for harmonic hints is in
+`EMC_LABOPS_LLM_ENABLED`, `EMC_LABOPS_LOG_JSON`, `EMC_LABOPS_KNOWLEDGE_DIR`,
+`EMC_LABOPS_EMBEDDING_MODEL_DIR`. The clock list for harmonic hints is in
 `config.yaml`; mount your own file over `/app/config.yaml` to change it.
+
+## Knowledge base, embedding model and LLM
+
+* Notes are copied into the image at `/app/knowledge`; mount your own directory there to
+  index your Markdown / text / PDF documents.
+* Hybrid retrieval needs the local embedding model. Run `make model` once on a machine with
+  internet access (or set `EMC_LABOPS_MODEL_MIRROR` to an internal mirror) and copy
+  `models/` next to `compose.yaml`; compose mounts it read-only at `/app/models`. Without it
+  the service runs BM25-only and `/health` reports `"mode": "bm25"`.
+* LLM answers are off by default. To enable them set `EMC_LABOPS_LLM_ENABLED=true` and
+  `ANTHROPIC_API_KEY` in `.env` (never in `config.yaml`); this is the only feature that
+  needs outbound network access.
 
 ## PostgreSQL
 

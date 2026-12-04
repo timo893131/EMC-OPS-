@@ -215,5 +215,5 @@ async def cases_new(request: Request, ops: Ops) -> Response:
 
 @router.get("/ui/ask", response_class=HTMLResponse)
 def ask_page(request: Request, ops: Ops, q: str = "") -> HTMLResponse:
-    rows = ops.search_cases(q, top_k=3) if q else []
-    return _render(request, "ask.html", q=q, rows=rows)
+    answer = ops.ask(q) if q.strip() else None
+    return _render(request, "ask.html", q=q, answer=answer)

@@ -7,6 +7,7 @@ database, configuration and core together.
 from __future__ import annotations
 
 import logging
+import threading
 from bisect import bisect_left
 from collections import OrderedDict
 from dataclasses import dataclass
@@ -27,6 +28,10 @@ from emc_labops.db import repo
 from emc_labops.db.models import Case, Run
 from emc_labops.db.session import Database, upgrade
 from emc_labops.importers import import_bytes
+from emc_labops.rag import Answer, KnowledgeIndex, Thresholds, answer_question
+from emc_labops.rag.index import chunks_from_case, load_documents
+from emc_labops.rag.llm import LLM, get_llm
+from emc_labops.rag.retrieve import Embedder, load_embedder
 
 log = logging.getLogger("emc_labops")
 
@@ -64,6 +69,11 @@ class LabOps:
         self.db = db or Database(settings.database_url)
         self.tables = load_limit_dir(settings.limits_dir)
         self._cache: OrderedDict[tuple[object, ...], RunAnalysis] = OrderedDict()
+        self._index: KnowledgeIndex | None = None
+        self._index_lock = threading.Lock()
+        self._embedder: Embedder | None = None
+        self._embedder_loaded = False
+        self.llm: LLM | None = get_llm(settings.llm_enabled)
 
     # ---- lifecycle ---------------------------------------------------------------
 
@@ -236,25 +246,58 @@ class LabOps:
 
     def create_case(self, data: dict[str, object]) -> Case:
         with self.db.session() as s:
-            return repo.save_case(s, data)
+            case = repo.save_case(s, data)
+        self._index = None  # rebuilt on next search with the new case
+        return case
 
     def list_cases(self) -> list[Case]:
         with self.db.session() as s:
             return list(repo.list_cases(s))
 
     def search_cases(self, q: str, top_k: int = 5) -> list[tuple[Case, float]]:
-        """Simple keyword scoring (M2). Replaced by hybrid retrieval in M3."""
-        terms = [t for t in q.lower().split() if t]
-        scored = []
-        for c in self.list_cases():
-            text = " ".join(
-                [c.title, c.symptom, c.suspected_source, c.hypothesis, c.actions, " ".join(c.tags)]
-            ).lower()
-            score = float(sum(text.count(t) for t in terms))
-            if score > 0:
-                scored.append((c, score))
-        scored.sort(key=lambda x: (-x[1], x[0].case_id))
-        return scored[:top_k]
+        """Hybrid retrieval over cases; only hits above the grounding threshold."""
+        idx = self.index()
+        th = self.thresholds
+        by_id = {c.case_id: c for c in self.list_cases()}
+        out = []
+        for h in idx.search(q, top_k=top_k, kinds=["case"]):
+            case = by_id.get(idx.chunks[h.index].source)
+            if case is not None and (
+                h.coverage >= th.min_coverage
+                or (h.cosine is not None and h.cosine >= th.min_cosine)
+            ):
+                out.append((case, round(h.score, 6)))
+        return out
+
+    # ---- RAG -----------------------------------------------------------------------
+
+    @property
+    def thresholds(self) -> Thresholds:
+        return Thresholds(self.settings.rag_min_coverage, self.settings.rag_min_cosine)
+
+    def embedder(self) -> Embedder | None:
+        if not self._embedder_loaded:
+            self._embedder = load_embedder(self.settings.embedding_model_dir)
+            self._embedder_loaded = True
+        return self._embedder
+
+    def index(self) -> KnowledgeIndex:
+        """The knowledge index, built on first use and after a case is added."""
+        with self._index_lock:
+            if self._index is None:
+                chunks = load_documents(self.settings.knowledge_dir)
+                chunks += [chunks_from_case(c) for c in self.list_cases()]
+                self._index = KnowledgeIndex(chunks, self.embedder())
+                log.info(
+                    "knowledge index built",
+                    extra={"chunks": len(chunks), "mode": self._index.mode},
+                )
+            return self._index
+
+    def ask(self, question: str, top_k: int = 3) -> Answer:
+        return answer_question(
+            self.index(), question, top_k=top_k, thresholds=self.thresholds, llm=self.llm
+        )
 
     def health(self) -> dict[str, object]:
         from emc_labops.db.session import db_ok
@@ -268,7 +311,21 @@ class LabOps:
             "status": "ok" if ok else "degraded",
             "database": {"ok": ok, "dialect": self.db.engine.dialect.name, "runs": runs},
             "limit_tables": len(self.tables),
-            "index": {"status": "not_built", "note": "RAG index arrives in M3"},
+            "index": self._index_status(),
+            "llm": self.llm.name if self.llm else "extractive",
+        }
+
+    def _index_status(self) -> dict[str, object]:
+        idx = self._index
+        if idx is None:
+            model = self.settings.embedding_model_dir
+            has_model = model is not None and (model / "model_optimized.onnx").exists()
+            return {"status": "not_built", "mode": "hybrid" if has_model else "bm25"}
+        return {
+            "status": "ready",
+            "mode": idx.mode,
+            "chunks": len(idx.chunks),
+            "embedding_model": idx.embedder_name,
         }
 
 

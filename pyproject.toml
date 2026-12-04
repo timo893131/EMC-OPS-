@@ -23,6 +23,8 @@ dependencies = [
   "matplotlib>=3.8",
   "openpyxl>=3.1",
   "weasyprint>=61",
+  "mcp>=2.3",
+  "pypdf>=4.0",
 ]
 
 [project.optional-dependencies]
@@ -36,6 +38,10 @@ dev = [
   "httpx>=0.27",
 ]
 postgres = ["psycopg[binary]>=3.1"]
+# Dense retrieval (hybrid RAG); without it retrieval runs BM25-only.
+vectors = ["qdrant-client>=1.12", "fastembed>=0.5"]
+# Optional LLM answers (needs ANTHROPIC_API_KEY); without it answers are extractive.
+llm = ["anthropic>=2.17"]
 
 [project.scripts]
 emc-labops = "emc_labops.cli:main"

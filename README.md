@@ -2,12 +2,12 @@
 
 Test-data platform for an EMC lab, designed for on-premises deployment: import EMI scans,
 compute margins and PASS / MARGINAL / NEEDS_QP / FAIL, compare before/after rework, suggest
-clock-harmonic source candidates, and (later milestones) reports, RAG case search and an MCP
-server.
+clock-harmonic source candidates, produce reports, answer debugging questions from notes and
+past cases with citations (RAG), and expose read-only tools to AI assistants over MCP.
 
-> **Status:** M0 (skeleton), M1 (analysis core + CLI) and M2 (web service, reports, Docker)
-> done. RAG and MCP follow in M3. **All demo data is synthetic** (fictional products,
-> generated spectra).
+> **Status:** M0 (skeleton), M1 (analysis core + CLI), M2 (web service, reports, Docker) and
+> M3 (case library, RAG, evaluation, MCP server) done. **All demo data is synthetic**
+> (fictional products, generated spectra). Core features work offline without any API key.
 
 ## Quick start (Docker)
 
@@ -26,11 +26,11 @@ and restricted-network builds: [`docs/deploy.md`](docs/deploy.md).
 | Run detail: spectrum + limits + exceedances, worst N, harmonic hints, report downloads | `/ui/runs/{id}` |
 | Before/after compare with Δ dB | `/ui/compare` |
 | Worst-margin trend by build | `/ui/dashboard` |
-| Case library / Q&A (keyword until M3) | `/ui/cases`, `/ui/ask` |
+| Case library / Q&A with citations | `/ui/cases`, `/ui/ask` |
 
 REST API: `POST /runs`, `GET /runs`, `GET /runs/{id}`, `GET /runs/{id}/analysis`,
 `GET /compare?before=&after=`, `GET /runs/{id}/harmonics`, `POST /cases`,
-`GET /cases/search?q=`, `GET /trend`, `GET /health`; reports at
+`GET /cases/search?q=`, `POST /ask`, `GET /trend`, `GET /health`; reports at
 `/runs/{id}/report.html|report.pdf|peaks.xlsx` and `/compare/report.html|report.pdf`.
 
 ## Quick start (CLI / development)
@@ -42,6 +42,9 @@ make validate-limits
 emc-labops analyze data/demo/runs/AUR-EVT-RE.csv
 emc-labops compare data/demo/runs/AUR-EVT-RE.csv data/demo/runs/AUR-EVT-RE-R1.csv
 emc-labops harmonics 336
+emc-labops ask "展頻時脈對 QP 讀值的影響"   # answer with citations (needs EMC_LABOPS_SEED_DEMO=true once)
+make eval               # RAG evaluation -> eval/results/<date>.json
+make mcp                # read-only MCP server on stdio
 make check              # ruff + mypy (core) + pytest
 make cov                # coverage
 make bench              # import + analysis timing of a ~10k-point scan
@@ -58,6 +61,64 @@ make serve              # web service on http://127.0.0.1:8000 with demo data
   `PASS`.
 * Harmonic sources are **candidates only** (推測).
 
+## Knowledge base and RAG
+
+* Sources: self-written debugging notes in `knowledge/notes/` (add your own Markdown, text or
+  PDF files anywhere under `knowledge/`) and every case in the case library.
+* Retrieval: BM25 (CJK character bigrams + latin words) fused with dense vectors (Qdrant in
+  embedded mode, local ONNX model `paraphrase-multilingual-MiniLM-L12-v2` via fastembed) by
+  reciprocal rank fusion. The model is downloaded once with `make model`; without it the
+  system runs **BM25-only** and says so in `/health` and in eval results.
+* Every answer lists its citations (file § section, or case id). If no retrieved chunk passes
+  the grounding threshold the answer is **「資料庫中找不到依據」**.
+* Answers are extractive (quoted snippets) unless `llm_enabled: true` **and**
+  `ANTHROPIC_API_KEY` is set in the environment; an LLM answer without a valid `[n]`
+  citation is discarded in favour of the extractive one.
+
+### Evaluation
+
+`make eval` runs `eval/questions.yaml` (22 questions written for this project: 17 answerable,
+5 that must be refused) against a fresh database seeded with the demo data and writes
+`eval/results/<date>.json`. Latest result in this repository
+([`eval/results/2026-12-04.json`](eval/results/2026-12-04.json)), **BM25-only mode** (the
+embedding model was not installed for this run), extractive answers:
+
+| Metric | Value |
+|---|---|
+| Hit@3 (an expected source in the top 3) | 1.00 |
+| Citation accuracy (share of citations that are expected sources) | 0.93 |
+| Refusal rate on should-refuse questions | 1.00 |
+| False refusals on answerable questions | 0.12 (2/17: Chinese questions about English-only cases) |
+
+The set is small and written by the author, so treat the numbers as a regression check,
+not a benchmark.
+
+## MCP server
+
+`emc-labops mcp` serves these tools over stdio; **all are read-only** (annotated
+`readOnlyHint`): `list_runs(product?, test_type?)`, `get_worst_margins(run_id, top_n)`,
+`compare_runs(before_id, after_id)`, `find_harmonic_sources(run_id, freq_hz)`,
+`search_cases(query, top_k)`.
+
+Claude Desktop (`claude_desktop_config.json`), with the project checked out at
+`/path/to/emc-labops` and installed into its virtualenv:
+
+```json
+{
+  "mcpServers": {
+    "emc-labops": {
+      "command": "/path/to/emc-labops/.venv/bin/emc-labops",
+      "args": ["mcp", "--root", "/path/to/emc-labops"],
+      "env": { "EMC_LABOPS_SEED_DEMO": "true" }
+    }
+  }
+}
+```
+
+Then ask, for example: "Which demo runs fail, and what changed after the AUR rework?"
+The tests drive the same server with the MCP Python SDK client, both in-process and as a
+stdio subprocess (`tests/unit/test_mcp.py`).
+
 Design choices are logged in [`docs/decisions.md`](docs/decisions.md).
 
 ## Disclaimers
@@ -65,3 +126,5 @@ Design choices are logged in [`docs/decisions.md`](docs/decisions.md).
 * Limit tables in `limits/` are reference values transcribed from public secondary sources;
   each file says so. **Verify against a legally obtained copy of the official standard.**
 * Demo data is generated by `scripts/generate_demo_data.py`; no real product data is included.
+* Knowledge notes are written for this project from general EMC engineering knowledge; no
+  application note or standard text is copied.

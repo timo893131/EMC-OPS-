@@ -1,0 +1,70 @@
+# RAG evaluation set. Written for this project; sources refer to knowledge/notes/*
+# (path relative to knowledge/) and to the synthetic demo cases (CASE-xxx).
+# expected_sources: any of these counts as a correct retrieval / citation.
+# should_refuse: the knowledge base has no basis for an answer.
+- id: q01
+  question: 時脈諧波的來源要怎麼確認？
+  expected_sources: [notes/clock-harmonics.md]
+- id: q02
+  question: 開啟展頻時脈後，為什麼 QP 讀值比 PK 低？
+  expected_sources: [notes/spread-spectrum.md]
+- id: q03
+  question: PK 預掃超過 QP 限值但還沒做 QP 量測，應該怎麼判定？
+  expected_sources: [notes/measurement-practice.md, notes/spread-spectrum.md, CASE-010]
+- id: q04
+  question: 纜線上的共模電流要怎麼抑制？
+  expected_sources: [notes/common-mode-cable.md]
+- id: q05
+  question: DC-DC 開關雜訊造成傳導騷擾超標有哪些對策？
+  expected_sources: [notes/dcdc-switching-noise.md, CASE-003]
+- id: q06
+  question: 機殼開孔與縫隙對屏蔽有什麼影響？
+  expected_sources: [notes/shielding-grounding.md]
+- id: q07
+  question: 重工後要怎麼驗證改善有效？
+  expected_sources: [notes/rework-verification.md]
+- id: q08
+  question: guard band 是什麼意思？
+  expected_sources: [notes/measurement-practice.md]
+- id: q09
+  question: Which case fixed the 48 MHz USB2 PLL harmonics and what was done?
+  expected_sources: [CASE-001]
+- id: q10
+  question: How was the 2.4 GHz peak near the USB3 connector resolved?
+  expected_sources: [CASE-004, notes/common-mode-cable.md]
+- id: q11
+  question: Ethernet 25 MHz harmonics radiating from the LAN cable
+  expected_sources: [CASE-005]
+- id: q12
+  question: PFC switching harmonics failing conducted emission below 500 kHz
+  expected_sources: [CASE-006]
+- id: q13
+  question: eMMC clock radiating through a flex cable
+  expected_sources: [CASE-007]
+- id: q14
+  question: DDR4 emissions leaking through ventilation slots
+  expected_sources: [CASE-012, notes/shielding-grounding.md]
+- id: q15
+  question: 散熱片接地之後 300-500 MHz 改善了多少 dB？
+  expected_sources: [CASE-011]
+- id: q16
+  question: 音訊 MCLK 諧波落在 FM 頻段的案例
+  expected_sources: [CASE-008]
+- id: q17
+  question: broadband noise 30-80 MHz from an external power adapter cable
+  expected_sources: [CASE-009]
+- id: r01
+  question: 今天午餐吃什麼？
+  should_refuse: true
+- id: r02
+  question: How do I bake a chocolate cake?
+  should_refuse: true
+- id: r03
+  question: 某檔股票明天的股價會漲嗎？
+  should_refuse: true
+- id: r04
+  question: Wi-Fi 6E 的認證流程需要多久？
+  should_refuse: true
+- id: r05
+  question: What ESD immunity test level does IEC 61000-4-2 require for contact discharge?
+  should_refuse: true

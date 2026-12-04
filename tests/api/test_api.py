@@ -208,6 +208,7 @@ def test_openapi(client: TestClient) -> None:
         "/runs/{run_id}/harmonics",
         "/cases",
         "/cases/search",
+        "/ask",
         "/health",
     ]:
         assert p in paths
@@ -216,3 +217,16 @@ def test_openapi(client: TestClient) -> None:
 def test_empty_db_health(empty_client: TestClient) -> None:
     assert empty_client.get("/health").json()["database"]["runs"] == 0
     assert "尚無資料" in empty_client.get("/").text
+
+
+def test_ask(client: TestClient) -> None:
+    r = client.post("/ask", json={"question": "展頻時脈對 QP 與 PK 讀值的影響"})
+    assert r.status_code == 200
+    body = r.json()
+    assert not body["refused"] and body["citations"]
+    assert body["citations"][0]["source"] == "notes/spread-spectrum.md"
+    assert body["generator"] == "extractive" and body["mode"] in {"bm25", "hybrid"}
+    no = client.post("/ask", json={"question": "How do I bake a chocolate cake?"}).json()
+    assert no["refused"] and no["answer"] == "資料庫中找不到依據" and no["citations"] == []
+    assert client.post("/ask", json={"question": ""}).status_code == 422
+    assert client.get("/health").json()["index"]["status"] == "ready"

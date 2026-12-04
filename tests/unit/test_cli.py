@@ -85,3 +85,21 @@ def test_errors_exit_2(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> No
     )
     assert main(["analyze", str(good)]) == 2  # no metadata, no --limits
     assert "pass --meta or --limits" in capsys.readouterr().err
+
+
+def test_cli_ask(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    demo_dir: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from emc_labops.cli import main
+
+    monkeypatch.setenv("EMC_LABOPS_DATABASE_URL", f"sqlite:///{tmp_path / 'ask.db'}")
+    monkeypatch.setenv("EMC_LABOPS_SEED_DEMO", "true")
+    monkeypatch.setenv("EMC_LABOPS_EMBEDDING_MODEL_DIR", str(tmp_path / "none"))
+    assert main(["ask", "展頻時脈的原理", "--demo-dir", str(demo_dir)]) == 0
+    out = capsys.readouterr().out
+    assert "[1] notes/spread-spectrum.md" in out
+    assert main(["ask", "chocolate cake", "--json", "--demo-dir", str(demo_dir)]) == 0
+    assert '"refused": true' in capsys.readouterr().out

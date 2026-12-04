@@ -23,11 +23,14 @@ COPY --from=build /opt/venv /opt/venv
 WORKDIR /app
 COPY limits ./limits
 COPY config.yaml ./
+COPY knowledge ./knowledge
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     MPLCONFIGDIR=/tmp/matplotlib \
     EMC_LABOPS_DATABASE_URL=sqlite:////data/emc_labops.db \
     EMC_LABOPS_LIMITS_DIR=/app/limits \
+    EMC_LABOPS_KNOWLEDGE_DIR=/app/knowledge \
+    EMC_LABOPS_EMBEDDING_MODEL_DIR=/app/models/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q \
     EMC_LABOPS_SEED_DEMO=true
 USER labops
 VOLUME ["/data"]

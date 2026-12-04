@@ -1,0 +1,239 @@
+from __future__ import annotations
+
+import hashlib
+import math
+from collections.abc import Sequence
+from pathlib import Path
+
+import pytest
+
+from emc_labops.rag import REFUSAL, KnowledgeIndex, Thresholds, answer_question
+from emc_labops.rag.index import Chunk, chunk_markdown, chunk_pdf, load_documents
+from emc_labops.rag.llm import get_llm
+from emc_labops.rag.retrieve import BM25, load_embedder, rrf, tokenize
+
+
+class FakeEmbedder:
+    """Deterministic hashed bag-of-tokens vectors: enough to exercise the vector path."""
+
+    name = "fake"
+
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        out = []
+        for t in texts:
+            v = [0.0] * 64
+            for tok in tokenize(t):
+                v[int(hashlib.md5(tok.encode()).hexdigest(), 16) % 64] += 1.0
+            n = math.sqrt(sum(x * x for x in v)) or 1.0
+            out.append([x / n for x in v])
+        return out
+
+
+class FakeLLM:
+    name = "fake-llm"
+
+    def __init__(self, reply: str | None):
+        self.reply = reply
+        self.prompts: list[str] = []
+
+    def generate(self, system: str, prompt: str) -> str | None:
+        self.prompts.append(prompt)
+        return self.reply
+
+
+CHUNKS = [
+    Chunk("notes/clock.md", "note", "時脈諧波", "對策", "時脈源端加串聯阻尼電阻，減緩邊緣速率。"),
+    Chunk("notes/ssc.md", "note", "展頻時脈", "原理", "展頻時脈把能量分散，QP 讀值比 PK 低。"),
+    Chunk("CASE-001", "case", "48 MHz comb", "", "Ferrite bead at the USB2 PLL oscillator."),
+    Chunk("CASE-002", "case", "PFC harmonics", "", "Conducted emission below 500 kHz from PFC."),
+]
+
+
+def test_tokenize_mixes_cjk_bigrams_and_latin_words() -> None:
+    assert tokenize("The 2.4 GHz 時脈諧波") == ["2.4", "ghz", "時脈", "脈諧", "諧波"]
+    assert tokenize("嗎") == ["嗎"]
+
+
+def test_bm25_ranks_and_coverage() -> None:
+    bm = BM25([c.text for c in CHUNKS])
+    s = bm.scores("ferrite bead")
+    assert max(range(len(s)), key=s.__getitem__) == 2
+    assert bm.coverage("ferrite bead", 2) == pytest.approx(1.0)
+    assert bm.coverage("chocolate cake", 2) == 0.0
+    # unknown latin words dilute coverage, word-boundary CJK bigrams do not
+    assert 0 < bm.coverage("ferrite cake", 2) < 1
+    assert bm.coverage("要加串聯阻尼電阻嗎", 0) == pytest.approx(1.0)
+    assert bm.coverage("阻尼電阻怎麼調", 0) < 1  # "調" occurs nowhere
+    assert bm.coverage("", 0) == 0.0
+
+
+def test_rrf() -> None:
+    fused = rrf([[1, 2], [2, 3]], k=60)
+    assert max(fused, key=fused.__getitem__) == 2
+    assert fused[1] == pytest.approx(1 / 61)
+
+
+def test_chunk_markdown_sections() -> None:
+    chunks = chunk_markdown("n.md", "# Title\nintro\n## A\nalpha\n## B\n\n### C\ngamma")
+    assert [(c.title, c.section, c.text) for c in chunks] == [
+        ("Title", "", "intro"),
+        ("Title", "A", "alpha"),
+        ("Title", "C", "gamma"),
+    ]
+    long = chunk_markdown("l.md", "## S\n" + "\n\n".join(["x" * 500] * 4), max_chars=1200)
+    assert len(long) == 2 and all(len(c.text) <= 1200 for c in long)
+    assert chunks[1].label == "n.md § A" and Chunk("C-1", "case", "t", "", "x").label == "C-1"
+
+
+def test_load_documents(tmp_path: Path) -> None:
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "README.md").write_text("# skip", encoding="utf-8")
+    (tmp_path / "sub" / "a.md").write_text("# A\n## s\ntext", encoding="utf-8")
+    (tmp_path / "b.txt").write_text("plain text", encoding="utf-8")
+    (tmp_path / "c.bin").write_bytes(b"\0")
+    (tmp_path / "bad.pdf").write_bytes(b"not a pdf")
+    docs = load_documents(tmp_path)
+    assert sorted({c.source for c in docs}) == ["b.txt", "sub/a.md"]
+    assert load_documents(tmp_path / "missing") == []
+
+
+def test_pdf_documents_are_indexed(tmp_path: Path) -> None:
+    from weasyprint import HTML
+
+    HTML(string="<title>Probe guide</title><p>near-field probe scan</p>").write_pdf(
+        tmp_path / "guide.pdf"
+    )
+    [chunk] = chunk_pdf("guide.pdf", tmp_path / "guide.pdf")
+    assert chunk.section == "p.1" and "near-field probe" in chunk.text
+    assert chunk.title == "Probe guide"
+
+
+def test_index_bm25_mode_and_kind_filter() -> None:
+    idx = KnowledgeIndex(CHUNKS)
+    assert idx.mode == "bm25" and idx.embedder_name is None
+    hits = idx.search("ferrite bead USB2", top_k=2)
+    assert idx.chunks[hits[0].index].source == "CASE-001" and hits[0].cosine is None
+    assert all(idx.chunks[h.index].kind == "note" for h in idx.search("PFC 時脈", kinds=["note"]))
+    assert idx.search("   ") == [] and KnowledgeIndex([]).search("x") == []
+
+
+def test_index_hybrid_mode_uses_qdrant_vectors() -> None:
+    idx = KnowledgeIndex(CHUNKS, FakeEmbedder())
+    assert idx.mode == "hybrid" and idx.embedder_name == "fake"
+    hits = idx.search("PFC conducted emission", top_k=3)
+    assert idx.chunks[hits[0].index].source == "CASE-002"
+    assert hits[0].cosine is not None and hits[0].cosine > 0.5
+    # a high cosine alone can ground an answer the words do not cover
+    th = Thresholds(min_coverage=1.1, min_cosine=0.5)
+    a = answer_question(idx, "PFC conducted emission", thresholds=th)
+    assert not a.refused and a.citations[0].source == "CASE-002" and a.mode == "hybrid"
+
+
+def test_answer_cites_or_refuses() -> None:
+    idx = KnowledgeIndex(CHUNKS)
+    a = answer_question(idx, "展頻時脈的 QP 讀值為什麼比較低")
+    assert not a.refused and a.generator == "extractive"
+    assert a.citations[0].source == "notes/ssc.md" and "[1]" in a.answer
+    assert "QP 讀值比 PK 低" in a.citations[0].snippet
+    r = answer_question(idx, "今天午餐吃什麼")
+    assert r.refused and r.answer == REFUSAL and r.citations == []
+
+
+def test_llm_answer_must_cite() -> None:
+    idx = KnowledgeIndex(CHUNKS)
+    q = "Ferrite bead at the USB2 PLL"
+    good = FakeLLM("在 PLL 振盪器輸出加 ferrite bead [1]。")
+    a = answer_question(idx, q, llm=good)
+    assert a.generator == "fake-llm" and a.answer.startswith("在 PLL") and a.citations
+    assert "[1] (CASE-001)" in good.prompts[0]
+    # no citation marker -> discarded, extractive answer instead
+    a = answer_question(idx, q, llm=FakeLLM("Add a ferrite bead."))
+    assert a.generator == "extractive" and a.citations
+    a = answer_question(idx, q, llm=FakeLLM(None))
+    assert a.generator == "extractive"
+    a = answer_question(idx, q, llm=FakeLLM(REFUSAL))
+    assert a.refused and a.citations == []
+
+
+def test_llm_needs_flag_and_env_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    assert get_llm(True) is None
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
+    assert get_llm(False) is None
+
+
+def test_load_embedder_absent(tmp_path: Path) -> None:
+    assert load_embedder(None) is None
+    assert load_embedder(tmp_path) is None
+
+
+def test_service_ask_search_and_health(ops) -> None:  # type: ignore[no-untyped-def]
+    a = ops.ask("展頻時脈對 PK、QP 偵測器的影響")
+    assert not a.refused and a.citations[0].source == "notes/spread-spectrum.md"
+    assert ops.ask("How do I bake a chocolate cake?").refused
+    h = ops.health()
+    assert h["index"]["status"] == "ready" and h["index"]["mode"] == "bm25"
+    assert h["llm"] == "extractive"
+    [(case, _)] = ops.search_cases("PFC switching harmonics", top_k=1)
+    assert case.case_id == "CASE-006"
+    assert ops.search_cases("chocolate cake") == []
+
+
+class _Block:
+    def __init__(self, type_: str, text: str = ""):
+        self.type, self.text = type_, text
+
+
+class _Msg:
+    def __init__(self, stop_reason: str, blocks: list[_Block]):
+        self.stop_reason, self.content = stop_reason, blocks
+
+
+class _FakeMessages:
+    def __init__(self, result: object):
+        self.result = result
+        self.kwargs: dict[str, object] = {}
+
+    def create(self, **kwargs: object) -> object:
+        self.kwargs = kwargs
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+
+
+def _claude(monkeypatch: pytest.MonkeyPatch, result: object):  # type: ignore[no-untyped-def]
+    from types import SimpleNamespace
+
+    from emc_labops.rag.llm import ClaudeLLM
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
+    llm = get_llm(True)
+    assert isinstance(llm, ClaudeLLM) and llm.name == "claude-opus-5-5"
+    fake = _FakeMessages(result)
+    llm._client = SimpleNamespace(beta=SimpleNamespace(messages=fake))  # no network
+    return llm, fake
+
+
+def test_claude_llm_request_and_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    msg = _Msg("end_turn", [_Block("thinking"), _Block("text", "答案 [1]")])
+    llm, fake = _claude(monkeypatch, msg)
+    assert llm.generate("sys", "prompt") == "答案 [1]"
+    assert fake.kwargs["model"] == "claude-opus-5-5" and fake.kwargs["system"] == "sys"
+    assert fake.kwargs["fallbacks"] == "default"
+
+
+def test_claude_llm_refusal_and_errors(monkeypatch: pytest.MonkeyPatch) -> None:
+    import anthropic
+
+    try:
+        import httpx2 as httpx
+    except ImportError:  # anthropic < 1.0
+        import httpx
+
+    llm, _ = _claude(monkeypatch, _Msg("refusal", []))
+    assert llm.generate("s", "p") is None
+    llm, _ = _claude(monkeypatch, _Msg("end_turn", [_Block("text", "  ")]))
+    assert llm.generate("s", "p") is None
+    err = anthropic.APIConnectionError(request=httpx.Request("POST", "https://example.invalid"))
+    llm, _ = _claude(monkeypatch, err)
+    assert llm.generate("s", "p") is None

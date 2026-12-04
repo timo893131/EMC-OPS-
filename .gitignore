@@ -14,3 +14,4 @@ htmlcov/
 .hypothesis/
 data/demo/
 data/*.db
+models/

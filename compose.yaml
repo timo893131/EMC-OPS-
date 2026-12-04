@@ -12,8 +12,12 @@ services:
       EMC_LABOPS_GUARD_BAND_DB: ${EMC_LABOPS_GUARD_BAND_DB:-3}
       EMC_LABOPS_MAX_UPLOAD_MB: ${EMC_LABOPS_MAX_UPLOAD_MB:-20}
       EMC_LABOPS_LLM_ENABLED: ${EMC_LABOPS_LLM_ENABLED:-false}
+      # read from your shell or .env only; never written into any file in the repo
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     volumes:
       - labops-data:/data
+      # optional: `make model` first for hybrid retrieval; empty dir -> BM25-only
+      - ./models:/app/models:ro
     restart: unless-stopped
 
   # Optional PostgreSQL instead of SQLite:

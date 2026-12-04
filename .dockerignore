@@ -12,3 +12,4 @@ data
 .env
 tests
 eval/results
+models

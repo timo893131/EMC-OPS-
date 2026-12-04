@@ -2,7 +2,14 @@
 guard_band_db: 3
 limits_dir: limits
 database_url: sqlite:///data/emc_labops.db
+# Optional LLM answers: also needs ANTHROPIC_API_KEY in the environment (never in this file).
 llm_enabled: false
+# RAG: notes/documents to index, local embedding model (absent -> BM25-only mode),
+# refusal thresholds (IDF-weighted query-term coverage, or cosine similarity).
+knowledge_dir: knowledge
+embedding_model_dir: models/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q
+rag_min_coverage: 0.5
+rag_min_cosine: 0.55
 top_n: 10
 # worst-N list: suppress points closer than max(min_spacing_hz, min_spacing_rel * f)
 peak_min_spacing_hz: 0

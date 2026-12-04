@@ -27,6 +27,10 @@ class Settings(BaseModel):
     max_upload_mb: int = 20
     seed_demo: bool = False
     log_json: bool = True
+    knowledge_dir: Path = Path("knowledge")
+    embedding_model_dir: Path | None = Path("models/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q")
+    rag_min_coverage: float = 0.5
+    rag_min_cosine: float = 0.55
 
 
 _ENV = {
@@ -37,6 +41,8 @@ _ENV = {
     "EMC_LABOPS_MAX_UPLOAD_MB": "max_upload_mb",
     "EMC_LABOPS_SEED_DEMO": "seed_demo",
     "EMC_LABOPS_LOG_JSON": "log_json",
+    "EMC_LABOPS_KNOWLEDGE_DIR": "knowledge_dir",
+    "EMC_LABOPS_EMBEDDING_MODEL_DIR": "embedding_model_dir",
 }
 
 

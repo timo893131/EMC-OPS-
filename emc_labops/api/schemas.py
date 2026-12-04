@@ -223,3 +223,28 @@ class RowErrorOut(BaseModel):
 class ErrorOut(BaseModel):
     detail: str
     errors: list[RowErrorOut] = Field(default_factory=list)
+
+
+class AskIn(BaseModel):
+    question: str = Field(min_length=1, max_length=1000)
+    top_k: int = Field(default=3, ge=1, le=10)
+
+
+class CitationOut(BaseModel):
+    n: int
+    source: str
+    kind: str
+    title: str
+    section: str
+    snippet: str
+    coverage: float
+    cosine: float | None
+
+
+class AskOut(BaseModel):
+    question: str
+    answer: str
+    refused: bool
+    citations: list[CitationOut]
+    mode: str
+    generator: str

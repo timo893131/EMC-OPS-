@@ -1,13 +1,25 @@
 PY ?= python
 DEMO_DIR ?= data/demo
 
-.PHONY: help install demo-data validate-limits test cov lint format typecheck check bench serve seed-demo docker-build up lock
+.PHONY: help install model eval mcp demo-data validate-limits test cov lint format typecheck check bench serve seed-demo docker-build up lock
 
 help:
 	@grep -E '^[a-z-]+:' Makefile | cut -d: -f1
 
 install:
-	$(PY) -m pip install -e ".[dev]"
+	$(PY) -m pip install -e ".[dev,vectors,llm]"
+
+# Download the local embedding model (~120 MB, once). Without it RAG runs BM25-only.
+model:
+	$(PY) scripts/download_model.py
+
+# RAG evaluation: Hit@3, citation accuracy, refusal rate -> eval/results/<date>.json
+eval:
+	$(PY) eval/run_eval.py
+
+# Read-only MCP server on stdio (for Claude Desktop or any MCP client)
+mcp:
+	$(PY) -m emc_labops.cli mcp
 
 demo-data:
 	$(PY) scripts/generate_demo_data.py --out $(DEMO_DIR)
@@ -50,4 +62,4 @@ up:
 	docker compose up
 
 lock:
-	uv pip compile pyproject.toml --extra postgres --python-version 3.12 -o requirements.lock
+	uv pip compile pyproject.toml --extra postgres --extra vectors --extra llm --python-version 3.12 -o requirements.lock

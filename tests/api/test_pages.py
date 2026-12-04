@@ -15,6 +15,7 @@ def test_pages_render(client: TestClient) -> None:
         ("/ui/cases", "CASE-001"),
         ("/ui/cases?q=snubber", "CASE-003"),
         ("/ui/ask?q=USB3 2.4 GHz", "CASE-004"),
+        ("/ui/ask?q=展頻時脈的原理", "notes/spread-spectrum.md"),
         ("/ui/ask?q=qwertyuiop", "資料庫中找不到依據"),
         ("/ui/upload", "上傳並分析"),
         ("/?test_type=CE", "CIR-EVT-CE"),

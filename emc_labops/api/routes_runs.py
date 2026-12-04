@@ -19,7 +19,7 @@ from emc_labops.api.schemas import (
 )
 from emc_labops.api.uploads import META_EXT, SCAN_EXT, parse_meta, read_limited, safe_name
 from emc_labops.reports import excel, html, pdf
-from emc_labops.services import LabOps, RunAnalysis
+from emc_labops.services import HarmonicHint, LabOps, RunAnalysis
 
 router = APIRouter(tags=["runs"])
 Ops = Annotated[LabOps, Depends(get_labops)]
@@ -124,7 +124,10 @@ def get_analysis(
 def get_harmonics(
     ops: Ops, run_id: str, freq_hz: Annotated[Decimal | None, Query(gt=0)] = None
 ) -> HarmonicsOut:
-    hints = ops.harmonics(run_id, freq_hz)
+    return harmonics_out(run_id, ops.harmonics(run_id, freq_hz))
+
+
+def harmonics_out(run_id: str, hints: list[HarmonicHint]) -> HarmonicsOut:
     return HarmonicsOut(
         run_id=run_id,
         hints=[

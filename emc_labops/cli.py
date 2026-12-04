@@ -240,6 +240,35 @@ def cmd_demo_data(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ask(args: argparse.Namespace) -> int:
+    from emc_labops.services import LabOps
+
+    ops = LabOps(load_settings())
+    ops.init(Path(args.demo_dir))
+    a = ops.ask(args.question, top_k=args.top)
+    if args.json:
+        from dataclasses import asdict
+
+        print(json.dumps(asdict(a), ensure_ascii=False, indent=2))
+        return 0
+    print(a.answer)
+    for c in a.citations:
+        print(f"  [{c.n}] {c.source}" + (f" § {c.section}" if c.section else "") + f" — {c.title}")
+    print(f"(retrieval: {a.mode}, answer: {a.generator})", file=sys.stderr)
+    return 0
+
+
+def cmd_mcp(args: argparse.Namespace) -> int:
+    import os
+
+    if args.root:
+        os.chdir(args.root)  # config.yaml, limits/, knowledge/ and data/ are relative paths
+    from emc_labops import mcp_server
+
+    mcp_server.main(Path(args.demo_dir))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="emc-labops", description="EMC LabOps command line")
     sub = ap.add_subparsers(dest="command", required=True)
@@ -281,6 +310,18 @@ def build_parser() -> argparse.ArgumentParser:
     dd = sub.add_parser("demo-data", help="generate synthetic demo data files")
     dd.add_argument("--out", default="data/demo")
     dd.set_defaults(func=cmd_demo_data)
+
+    q = sub.add_parser("ask", help="answer a question from notes and cases, with citations")
+    q.add_argument("question")
+    q.add_argument("--top", type=int, default=3)
+    q.add_argument("--demo-dir", default="data/demo")
+    q.add_argument("--json", action="store_true")
+    q.set_defaults(func=cmd_ask)
+
+    m = sub.add_parser("mcp", help="run the read-only MCP server on stdio")
+    m.add_argument("--root", help="project directory (config.yaml, limits/, knowledge/)")
+    m.add_argument("--demo-dir", default="data/demo", help="used only with SEED_DEMO=true")
+    m.set_defaults(func=cmd_mcp)
     return ap
 
 
