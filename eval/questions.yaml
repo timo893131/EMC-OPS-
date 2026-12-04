@@ -2,69 +2,216 @@
 # (path relative to knowledge/) and to the synthetic demo cases (CASE-xxx).
 # expected_sources: any of these counts as a correct retrieval / citation.
 # should_refuse: the knowledge base has no basis for an answer.
+# split: dev = questions whose results were seen while building the system (thresholds may
+#   be tuned on these); test = held out, written before any system output was looked at,
+#   never used for tuning. Report test-split numbers as the headline.
 - id: q01
+  split: dev
   question: 時脈諧波的來源要怎麼確認？
   expected_sources: [notes/clock-harmonics.md]
 - id: q02
+  split: dev
   question: 開啟展頻時脈後，為什麼 QP 讀值比 PK 低？
   expected_sources: [notes/spread-spectrum.md]
 - id: q03
+  split: dev
   question: PK 預掃超過 QP 限值但還沒做 QP 量測，應該怎麼判定？
   expected_sources: [notes/measurement-practice.md, notes/spread-spectrum.md, CASE-010]
 - id: q04
+  split: dev
   question: 纜線上的共模電流要怎麼抑制？
   expected_sources: [notes/common-mode-cable.md]
 - id: q05
+  split: dev
   question: DC-DC 開關雜訊造成傳導騷擾超標有哪些對策？
   expected_sources: [notes/dcdc-switching-noise.md, CASE-003]
 - id: q06
+  split: dev
   question: 機殼開孔與縫隙對屏蔽有什麼影響？
   expected_sources: [notes/shielding-grounding.md]
 - id: q07
+  split: dev
   question: 重工後要怎麼驗證改善有效？
   expected_sources: [notes/rework-verification.md]
 - id: q08
+  split: dev
   question: guard band 是什麼意思？
   expected_sources: [notes/measurement-practice.md]
 - id: q09
+  split: dev
   question: Which case fixed the 48 MHz USB2 PLL harmonics and what was done?
   expected_sources: [CASE-001]
 - id: q10
+  split: dev
   question: How was the 2.4 GHz peak near the USB3 connector resolved?
   expected_sources: [CASE-004, notes/common-mode-cable.md]
 - id: q11
+  split: dev
   question: Ethernet 25 MHz harmonics radiating from the LAN cable
   expected_sources: [CASE-005]
 - id: q12
+  split: dev
   question: PFC switching harmonics failing conducted emission below 500 kHz
   expected_sources: [CASE-006]
 - id: q13
+  split: dev
   question: eMMC clock radiating through a flex cable
   expected_sources: [CASE-007]
 - id: q14
+  split: dev
   question: DDR4 emissions leaking through ventilation slots
   expected_sources: [CASE-012, notes/shielding-grounding.md]
 - id: q15
+  split: dev
   question: 散熱片接地之後 300-500 MHz 改善了多少 dB？
   expected_sources: [CASE-011]
 - id: q16
+  split: dev
   question: 音訊 MCLK 諧波落在 FM 頻段的案例
   expected_sources: [CASE-008]
 - id: q17
+  split: dev
   question: broadband noise 30-80 MHz from an external power adapter cable
   expected_sources: [CASE-009]
 - id: r01
+  split: dev
   question: 今天午餐吃什麼？
   should_refuse: true
 - id: r02
+  split: dev
   question: How do I bake a chocolate cake?
   should_refuse: true
 - id: r03
+  split: dev
   question: 某檔股票明天的股價會漲嗎？
   should_refuse: true
 - id: r04
+  split: dev
   question: Wi-Fi 6E 的認證流程需要多久？
   should_refuse: true
 - id: r05
+  split: dev
   question: What ESD immunity test level does IEC 61000-4-2 require for contact discharge?
+  should_refuse: true
+
+# ---- held-out test split (written 2026-12-04 before running the system on them) ----
+- id: t01
+  split: test
+  question: 差模和共模雜訊要怎麼分辨？
+  expected_sources: [notes/dcdc-switching-noise.md]
+- id: t02
+  split: test
+  question: 開關節點的振鈴要怎麼抑制？
+  expected_sources: [notes/dcdc-switching-noise.md, CASE-003]
+- id: t03
+  split: test
+  question: 為什麼傳導測試的 AV 讀值常常是瓶頸？
+  expected_sources: [notes/dcdc-switching-noise.md]
+- id: t04
+  split: test
+  question: 長條散熱槽為什麼會讓高頻雜訊洩漏？
+  expected_sources: [notes/shielding-grounding.md, CASE-012]
+- id: t05
+  split: test
+  question: 浮接的散熱片為什麼會輻射？
+  expected_sources: [notes/shielding-grounding.md, CASE-011]
+- id: t06
+  split: test
+  question: 纜線屏蔽層應該怎麼接地？
+  expected_sources: [notes/common-mode-cable.md]
+- id: t07
+  split: test
+  question: 量測不確定度和 guard band 有什麼關係？
+  expected_sources: [notes/measurement-practice.md]
+- id: t08
+  split: test
+  question: 輻射最終量測時要調整哪些條件？
+  expected_sources: [notes/measurement-practice.md]
+- id: t09
+  split: test
+  question: 重工後只改善 1 dB，可以相信嗎？
+  expected_sources: [notes/rework-verification.md]
+- id: t10
+  split: test
+  question: 重工前後比對要在什麼條件下量測？
+  expected_sources: [notes/rework-verification.md]
+- id: t11
+  split: test
+  question: 為什麼高次諧波被展頻降得比較多？
+  expected_sources: [notes/spread-spectrum.md]
+- id: t12
+  split: test
+  question: 時脈源端的串聯阻尼電阻通常放幾歐姆？
+  expected_sources: [notes/clock-harmonics.md, CASE-007, CASE-008]
+- id: t13
+  split: test
+  question: Which rework used a 2.2 ohm RC snubber?
+  expected_sources: [CASE-003]
+- id: t14
+  split: test
+  question: What fixed the emissions that got worse with the chassis top cover open?
+  expected_sources: [CASE-007]
+- id: t15
+  split: test
+  question: Peaks at 125 and 175 MHz that change when the LAN cable is moved
+  expected_sources: [CASE-005]
+- id: t16
+  split: test
+  question: How large was the CM choke after the change in the PFC case?
+  expected_sources: [CASE-006]
+- id: t17
+  split: test
+  question: Did a clamp ferrite on the DC adapter cable help?
+  expected_sources: [CASE-009]
+- id: t18
+  split: test
+  question: How can I tell whether a radiated peak comes from common-mode current on a cable?
+  expected_sources: [notes/common-mode-cable.md]
+- id: t19
+  split: test
+  question: Why is 360-degree shield termination better than a pigtail?
+  expected_sources: [notes/common-mode-cable.md, CASE-004]
+- id: t20
+  split: test
+  question: 記憶體時脈從通風孔洩漏的案例後來怎麼改？
+  expected_sources: [CASE-012]
+- id: t21
+  split: test
+  question: 乙太網路 PHY 中心抽頭加共模扼流圈的案例
+  expected_sources: [CASE-005]
+- id: t22
+  split: test
+  question: BIOS 開啟展頻並在後側 I/O 加導電襯墊的案例
+  expected_sources: [CASE-002]
+- id: x01
+  split: test
+  question: Python 的 list comprehension 怎麼寫？
+  should_refuse: true
+- id: x02
+  split: test
+  question: What is the population of Taipei?
+  should_refuse: true
+- id: x03
+  split: test
+  question: ESD 測試時放電槍的接地線要接在哪裡？
+  should_refuse: true
+- id: x04
+  split: test
+  question: How do I calibrate the reference level of a spectrum analyzer?
+  should_refuse: true
+- id: x05
+  split: test
+  question: 雷擊突波（surge）測試的波形參數是多少？
+  should_refuse: true
+- id: x06
+  split: test
+  question: What is the SAR limit for mobile phones?
+  should_refuse: true
+- id: x07
+  split: test
+  question: 推薦一家電波暗室的建置廠商
+  should_refuse: true
+- id: x08
+  split: test
+  question: MIL-STD-461 CE102 的限值是多少？
   should_refuse: true
