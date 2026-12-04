@@ -31,6 +31,7 @@ class Settings(BaseModel):
     embedding_model_dir: Path | None = Path("models/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q")
     rag_min_coverage: float = 0.5
     rag_min_cosine: float = 0.55
+    rag_max_cosine_gap: float | None = 0.1
 
 
 _ENV = {

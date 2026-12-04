@@ -94,12 +94,12 @@ last column.
 | What | Result | Reproduce |
 |---|---|---|
 | Import + analysis of a 10,009-point RE scan, full service path (parse, store in SQLite, evaluate) | **0.73 s** median of 5 on Python 3.13 (core parse 0.05 s + evaluate 0.50 s); **0.88 s** on Python 3.12 from a fresh clone | `make bench` |
-| Tests | **156** passed (unit, API, golden reports, MCP over stdio, eval) | `make test` |
+| Tests | **157** passed (unit, API, golden reports, MCP over stdio, eval) | `make test` |
 | Coverage | **96 %** overall, **99 %** for `emc_labops/core` | `make cov` |
-| RAG Hit@3, 22-question set | **1.00** (hybrid and BM25-only) | `make model && make eval` (hybrid) / `make eval-bm25` |
-| RAG citation accuracy | **0.72** hybrid · **0.93** BM25-only | `make eval` / `make eval-bm25` |
-| Refusal on should-refuse questions | **1.00** (5/5) in both modes | `make eval` |
-| False refusals | **0.00** hybrid · **0.12** BM25-only (2/17) | `make eval` / `make eval-bm25` |
+| RAG Hit@3, **held-out test split** (30 questions) | **0.86** hybrid · **0.91** BM25-only | `make model && make eval` / `make eval-bm25` |
+| RAG citation accuracy, test split | **0.77** hybrid · **0.84** BM25-only | `make eval` / `make eval-bm25` |
+| Refusal on should-refuse questions, test split | **1.00** (8/8) in both modes | `make eval` |
+| False refusals, test split | **0.14** hybrid (3/22) · **0.23** BM25-only (5/22) | `make eval` / `make eval-bm25` |
 
 Bench machine: 4-vCPU cloud VM (Intel Xeon @ 2.30 GHz), run on 2026-12-04;
 `make bench` prints the CPU and Python version with the timings, so run it on your own
@@ -135,22 +135,32 @@ health check on every push.
 
 ### Evaluation details
 
-`make eval` runs `eval/questions.yaml` (22 questions written for this project: 17 answerable,
-5 that must be refused) against a fresh database seeded with the demo data and writes
-`eval/results/<date>.json` (`make eval-bm25` runs the same set with the embedding model
-disabled). Results in this repository, extractive answers, thresholds unchanged between runs:
+`make eval` runs `eval/questions.yaml` against a fresh database seeded with the demo data
+and writes `eval/results/<date>.json`; `make eval-bm25` runs the same set with the
+embedding model disabled. The 52 questions are split in two:
 
-| Metric | Hybrid ([`2026-12-04.json`](eval/results/2026-12-04.json)) | BM25-only ([`2026-12-04-bm25.json`](eval/results/2026-12-04-bm25.json)) |
-|---|---|---|
-| Hit@3 (an expected source in the top 3) | 1.00 | 1.00 |
-| Citation accuracy (share of citations that are expected sources) | 0.72 | 0.93 |
-| Refusal rate on should-refuse questions | 1.00 | 1.00 |
-| False refusals on answerable questions | 0.00 | 0.12 (2/17) |
+* **dev** (22: 17 answerable, 5 to refuse): seen while the retrieval was built; the one
+  tuned parameter (`rag_max_cosine_gap`) was chosen on this split only.
+* **test** (30: 22 answerable, 8 to refuse, incl. EMC-adjacent topics the notes do not
+  cover such as ESD, surge, MIL-STD-461): written and committed before the system was run
+  on them, never used for tuning. **These are the headline numbers.**
 
-Vectors fix the two false refusals (Chinese questions about English-only cases) but cite
-more loosely related chunks: related-but-wrong cases reach cosine 0.55–0.67, just above the
-0.55 grounding threshold, while off-topic questions stay ≤ 0.34. The threshold was set before
-these runs and has not been tuned to this question set.
+Extractive answers, results in this repository
+([hybrid](eval/results/2026-12-04.json), [BM25-only](eval/results/2026-12-04-bm25.json)):
+
+| Metric | Hybrid dev | Hybrid **test** | BM25 dev | BM25 **test** |
+|---|---|---|---|---|
+| Hit@3 (an expected source in the top 3) | 1.00 | **0.86** | 1.00 | **0.91** |
+| Citation accuracy (share of citations that are expected sources) | 0.93 | **0.77** | 0.93 | **0.84** |
+| Refusal rate on should-refuse questions | 1.00 | **1.00** | 1.00 | **1.00** |
+| False refusals on answerable questions | 0.00 | **0.14** | 0.12 | **0.23** |
+
+* The relative cutoff (secondary citations must be within 0.10 cosine of the best hit) raised
+  hybrid citation accuracy on dev from 0.72 to 0.93; on the held-out test split it raised it
+  from 0.71 to 0.77, a smaller gain, as expected for a parameter chosen on dev.
+* Known weakness: Chinese questions about cases (the cases are in English) still fail most
+  of the time in hybrid mode, because Chinese notes outrank the English cases. Writing case
+  summaries in both languages, or a stronger multilingual model, are the next things to try.
 
 The set is small and written by the author, so treat the numbers as a regression check,
 not a benchmark.

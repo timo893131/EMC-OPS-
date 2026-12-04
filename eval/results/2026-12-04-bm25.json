@@ -1,25 +1,47 @@
 {
   "date": "2026-12-04",
   "metrics": {
-    "hit_at_3": 1.0,
-    "citation_accuracy": 0.9333,
+    "hit_at_3": 0.9487,
+    "citation_accuracy": 0.8854,
     "refusal_rate": 1.0,
-    "false_refusal_rate": 0.1176,
-    "n_questions": 22,
-    "n_answerable": 17,
-    "n_should_refuse": 5,
+    "false_refusal_rate": 0.1795,
+    "n_questions": 52,
+    "n_answerable": 39,
+    "n_should_refuse": 13,
+    "by_split": {
+      "dev": {
+        "hit_at_3": 1.0,
+        "citation_accuracy": 0.9333,
+        "refusal_rate": 1.0,
+        "false_refusal_rate": 0.1176,
+        "n_questions": 22,
+        "n_answerable": 17,
+        "n_should_refuse": 5
+      },
+      "test": {
+        "hit_at_3": 0.9091,
+        "citation_accuracy": 0.8431,
+        "refusal_rate": 1.0,
+        "false_refusal_rate": 0.2273,
+        "n_questions": 30,
+        "n_answerable": 22,
+        "n_should_refuse": 8
+      }
+    },
     "retrieval_mode": "bm25",
     "embedding_model": null,
     "answer_generator": "extractive",
     "chunks": 39,
     "thresholds": {
       "min_coverage": 0.5,
-      "min_cosine": 0.55
+      "min_cosine": 0.55,
+      "max_cosine_gap": 0.1
     }
   },
   "questions": [
     {
       "id": "q01",
+      "split": "dev",
       "question": "時脈諧波的來源要怎麼確認？",
       "should_refuse": false,
       "refused": false,
@@ -40,6 +62,7 @@
     },
     {
       "id": "q02",
+      "split": "dev",
       "question": "開啟展頻時脈後，為什麼 QP 讀值比 PK 低？",
       "should_refuse": false,
       "refused": false,
@@ -60,6 +83,7 @@
     },
     {
       "id": "q03",
+      "split": "dev",
       "question": "PK 預掃超過 QP 限值但還沒做 QP 量測，應該怎麼判定？",
       "should_refuse": false,
       "refused": false,
@@ -83,6 +107,7 @@
     },
     {
       "id": "q04",
+      "split": "dev",
       "question": "纜線上的共模電流要怎麼抑制？",
       "should_refuse": false,
       "refused": false,
@@ -104,6 +129,7 @@
     },
     {
       "id": "q05",
+      "split": "dev",
       "question": "DC-DC 開關雜訊造成傳導騷擾超標有哪些對策？",
       "should_refuse": false,
       "refused": false,
@@ -126,6 +152,7 @@
     },
     {
       "id": "q06",
+      "split": "dev",
       "question": "機殼開孔與縫隙對屏蔽有什麼影響？",
       "should_refuse": false,
       "refused": false,
@@ -146,6 +173,7 @@
     },
     {
       "id": "q07",
+      "split": "dev",
       "question": "重工後要怎麼驗證改善有效？",
       "should_refuse": false,
       "refused": false,
@@ -167,6 +195,7 @@
     },
     {
       "id": "q08",
+      "split": "dev",
       "question": "guard band 是什麼意思？",
       "should_refuse": false,
       "refused": false,
@@ -187,6 +216,7 @@
     },
     {
       "id": "q09",
+      "split": "dev",
       "question": "Which case fixed the 48 MHz USB2 PLL harmonics and what was done?",
       "should_refuse": false,
       "refused": false,
@@ -206,6 +236,7 @@
     },
     {
       "id": "q10",
+      "split": "dev",
       "question": "How was the 2.4 GHz peak near the USB3 connector resolved?",
       "should_refuse": false,
       "refused": false,
@@ -226,6 +257,7 @@
     },
     {
       "id": "q11",
+      "split": "dev",
       "question": "Ethernet 25 MHz harmonics radiating from the LAN cable",
       "should_refuse": false,
       "refused": false,
@@ -245,6 +277,7 @@
     },
     {
       "id": "q12",
+      "split": "dev",
       "question": "PFC switching harmonics failing conducted emission below 500 kHz",
       "should_refuse": false,
       "refused": false,
@@ -265,6 +298,7 @@
     },
     {
       "id": "q13",
+      "split": "dev",
       "question": "eMMC clock radiating through a flex cable",
       "should_refuse": false,
       "refused": false,
@@ -284,6 +318,7 @@
     },
     {
       "id": "q14",
+      "split": "dev",
       "question": "DDR4 emissions leaking through ventilation slots",
       "should_refuse": false,
       "refused": false,
@@ -304,6 +339,7 @@
     },
     {
       "id": "q15",
+      "split": "dev",
       "question": "散熱片接地之後 300-500 MHz 改善了多少 dB？",
       "should_refuse": false,
       "refused": true,
@@ -320,6 +356,7 @@
     },
     {
       "id": "q16",
+      "split": "dev",
       "question": "音訊 MCLK 諧波落在 FM 頻段的案例",
       "should_refuse": false,
       "refused": true,
@@ -336,6 +373,7 @@
     },
     {
       "id": "q17",
+      "split": "dev",
       "question": "broadband noise 30-80 MHz from an external power adapter cable",
       "should_refuse": false,
       "refused": false,
@@ -355,6 +393,7 @@
     },
     {
       "id": "r01",
+      "split": "dev",
       "question": "今天午餐吃什麼？",
       "should_refuse": true,
       "refused": true,
@@ -365,6 +404,7 @@
     },
     {
       "id": "r02",
+      "split": "dev",
       "question": "How do I bake a chocolate cake?",
       "should_refuse": true,
       "refused": true,
@@ -373,6 +413,7 @@
     },
     {
       "id": "r03",
+      "split": "dev",
       "question": "某檔股票明天的股價會漲嗎？",
       "should_refuse": true,
       "refused": true,
@@ -381,6 +422,7 @@
     },
     {
       "id": "r04",
+      "split": "dev",
       "question": "Wi-Fi 6E 的認證流程需要多久？",
       "should_refuse": true,
       "refused": true,
@@ -393,12 +435,539 @@
     },
     {
       "id": "r05",
+      "split": "dev",
       "question": "What ESD immunity test level does IEC 61000-4-2 require for contact discharge?",
       "should_refuse": true,
       "refused": true,
       "retrieved": [
         "notes/rework-verification.md",
         "CASE-003",
+        "notes/measurement-practice.md"
+      ],
+      "cited": []
+    },
+    {
+      "id": "t01",
+      "split": "test",
+      "question": "差模和共模雜訊要怎麼分辨？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/dcdc-switching-noise.md",
+        "notes/common-mode-cable.md",
+        "notes/common-mode-cable.md"
+      ],
+      "cited": [
+        "notes/dcdc-switching-noise.md"
+      ],
+      "expected": [
+        "notes/dcdc-switching-noise.md"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "t02",
+      "split": "test",
+      "question": "開關節點的振鈴要怎麼抑制？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/dcdc-switching-noise.md",
+        "notes/dcdc-switching-noise.md",
+        "notes/shielding-grounding.md"
+      ],
+      "cited": [
+        "notes/dcdc-switching-noise.md"
+      ],
+      "expected": [
+        "notes/dcdc-switching-noise.md",
+        "CASE-003"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "t03",
+      "split": "test",
+      "question": "為什麼傳導測試的 AV 讀值常常是瓶頸？",
+      "should_refuse": false,
+      "refused": true,
+      "retrieved": [
+        "notes/rework-verification.md",
+        "notes/dcdc-switching-noise.md",
+        "notes/dcdc-switching-noise.md"
+      ],
+      "cited": [],
+      "expected": [
+        "notes/dcdc-switching-noise.md"
+      ],
+      "hit": true
+    },
+    {
+      "id": "t04",
+      "split": "test",
+      "question": "長條散熱槽為什麼會讓高頻雜訊洩漏？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/shielding-grounding.md",
+        "notes/rework-verification.md",
+        "notes/dcdc-switching-noise.md"
+      ],
+      "cited": [
+        "notes/shielding-grounding.md"
+      ],
+      "expected": [
+        "notes/shielding-grounding.md",
+        "CASE-012"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "t05",
+      "split": "test",
+      "question": "浮接的散熱片為什麼會輻射？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/shielding-grounding.md",
+        "notes/rework-verification.md",
+        "notes/common-mode-cable.md"
+      ],
+      "cited": [
+        "notes/shielding-grounding.md"
+      ],
+      "expected": [
+        "notes/shielding-grounding.md",
+        "CASE-011"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "t06",
+      "split": "test",
+      "question": "纜線屏蔽層應該怎麼接地？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/common-mode-cable.md",
+        "notes/shielding-grounding.md",
+        "notes/shielding-grounding.md"
+      ],
+      "cited": [
+        "notes/common-mode-cable.md",
+        "notes/shielding-grounding.md",
+        "notes/shielding-grounding.md"
+      ],
+      "expected": [
+        "notes/common-mode-cable.md"
+      ],
+      "hit": true,
+      "citation_precision": 0.3333
+    },
+    {
+      "id": "t07",
+      "split": "test",
+      "question": "量測不確定度和 guard band 有什麼關係？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/measurement-practice.md",
+        "notes/measurement-practice.md",
+        "notes/rework-verification.md"
+      ],
+      "cited": [
+        "notes/measurement-practice.md"
+      ],
+      "expected": [
+        "notes/measurement-practice.md"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "t08",
+      "split": "test",
+      "question": "輻射最終量測時要調整哪些條件？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/measurement-practice.md",
+        "notes/measurement-practice.md",
+        "notes/measurement-practice.md"
+      ],
+      "cited": [
+        "notes/measurement-practice.md"
+      ],
+      "expected": [
+        "notes/measurement-practice.md"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "t09",
+      "split": "test",
+      "question": "重工後只改善 1 dB，可以相信嗎？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/rework-verification.md",
+        "notes/rework-verification.md",
+        "notes/rework-verification.md"
+      ],
+      "cited": [
+        "notes/rework-verification.md"
+      ],
+      "expected": [
+        "notes/rework-verification.md"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "t10",
+      "split": "test",
+      "question": "重工前後比對要在什麼條件下量測？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/rework-verification.md",
+        "notes/clock-harmonics.md",
+        "notes/rework-verification.md"
+      ],
+      "cited": [
+        "notes/rework-verification.md"
+      ],
+      "expected": [
+        "notes/rework-verification.md"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "t11",
+      "split": "test",
+      "question": "為什麼高次諧波被展頻降得比較多？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/spread-spectrum.md",
+        "notes/rework-verification.md",
+        "notes/clock-harmonics.md"
+      ],
+      "cited": [
+        "notes/spread-spectrum.md"
+      ],
+      "expected": [
+        "notes/spread-spectrum.md"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "t12",
+      "split": "test",
+      "question": "時脈源端的串聯阻尼電阻通常放幾歐姆？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/clock-harmonics.md",
+        "notes/clock-harmonics.md",
+        "notes/clock-harmonics.md"
+      ],
+      "cited": [
+        "notes/clock-harmonics.md"
+      ],
+      "expected": [
+        "notes/clock-harmonics.md",
+        "CASE-007",
+        "CASE-008"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "t13",
+      "split": "test",
+      "question": "Which rework used a 2.2 ohm RC snubber?",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-003",
+        "notes/dcdc-switching-noise.md",
+        "notes/clock-harmonics.md"
+      ],
+      "cited": [
+        "CASE-003"
+      ],
+      "expected": [
+        "CASE-003"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "t14",
+      "split": "test",
+      "question": "What fixed the emissions that got worse with the chassis top cover open?",
+      "should_refuse": false,
+      "refused": true,
+      "retrieved": [
+        "CASE-007",
+        "CASE-011",
+        "notes/common-mode-cable.md"
+      ],
+      "cited": [],
+      "expected": [
+        "CASE-007"
+      ],
+      "hit": true
+    },
+    {
+      "id": "t15",
+      "split": "test",
+      "question": "Peaks at 125 and 175 MHz that change when the LAN cable is moved",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-005",
+        "CASE-008",
+        "CASE-009"
+      ],
+      "cited": [
+        "CASE-005"
+      ],
+      "expected": [
+        "CASE-005"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "t16",
+      "split": "test",
+      "question": "How large was the CM choke after the change in the PFC case?",
+      "should_refuse": false,
+      "refused": true,
+      "retrieved": [
+        "CASE-006",
+        "notes/dcdc-switching-noise.md",
+        "CASE-010"
+      ],
+      "cited": [],
+      "expected": [
+        "CASE-006"
+      ],
+      "hit": true
+    },
+    {
+      "id": "t17",
+      "split": "test",
+      "question": "Did a clamp ferrite on the DC adapter cable help?",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-009",
+        "notes/common-mode-cable.md",
+        "CASE-001"
+      ],
+      "cited": [
+        "CASE-009"
+      ],
+      "expected": [
+        "CASE-009"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "t18",
+      "split": "test",
+      "question": "How can I tell whether a radiated peak comes from common-mode current on a cable?",
+      "should_refuse": false,
+      "refused": true,
+      "retrieved": [
+        "CASE-005",
+        "notes/common-mode-cable.md",
+        "CASE-009"
+      ],
+      "cited": [],
+      "expected": [
+        "notes/common-mode-cable.md"
+      ],
+      "hit": true
+    },
+    {
+      "id": "t19",
+      "split": "test",
+      "question": "Why is 360-degree shield termination better than a pigtail?",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/common-mode-cable.md",
+        "CASE-004",
+        "CASE-005"
+      ],
+      "cited": [
+        "notes/common-mode-cable.md"
+      ],
+      "expected": [
+        "notes/common-mode-cable.md",
+        "CASE-004"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "t20",
+      "split": "test",
+      "question": "記憶體時脈從通風孔洩漏的案例後來怎麼改？",
+      "should_refuse": false,
+      "refused": true,
+      "retrieved": [
+        "notes/shielding-grounding.md",
+        "notes/rework-verification.md",
+        "notes/shielding-grounding.md"
+      ],
+      "cited": [],
+      "expected": [
+        "CASE-012"
+      ],
+      "hit": false
+    },
+    {
+      "id": "t21",
+      "split": "test",
+      "question": "乙太網路 PHY 中心抽頭加共模扼流圈的案例",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/common-mode-cable.md",
+        "notes/dcdc-switching-noise.md",
+        "notes/rework-verification.md"
+      ],
+      "cited": [
+        "notes/common-mode-cable.md"
+      ],
+      "expected": [
+        "CASE-005"
+      ],
+      "hit": false,
+      "citation_precision": 0.0
+    },
+    {
+      "id": "t22",
+      "split": "test",
+      "question": "BIOS 開啟展頻並在後側 I/O 加導電襯墊的案例",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/shielding-grounding.md",
+        "notes/clock-harmonics.md",
+        "CASE-002"
+      ],
+      "cited": [
+        "notes/shielding-grounding.md"
+      ],
+      "expected": [
+        "CASE-002"
+      ],
+      "hit": true,
+      "citation_precision": 0.0
+    },
+    {
+      "id": "x01",
+      "split": "test",
+      "question": "Python 的 list comprehension 怎麼寫？",
+      "should_refuse": true,
+      "refused": true,
+      "retrieved": [
+        "notes/rework-verification.md",
+        "notes/common-mode-cable.md"
+      ],
+      "cited": []
+    },
+    {
+      "id": "x02",
+      "split": "test",
+      "question": "What is the population of Taipei?",
+      "should_refuse": true,
+      "refused": true,
+      "retrieved": [],
+      "cited": []
+    },
+    {
+      "id": "x03",
+      "split": "test",
+      "question": "ESD 測試時放電槍的接地線要接在哪裡？",
+      "should_refuse": true,
+      "refused": true,
+      "retrieved": [
+        "notes/shielding-grounding.md",
+        "notes/rework-verification.md",
+        "notes/common-mode-cable.md"
+      ],
+      "cited": []
+    },
+    {
+      "id": "x04",
+      "split": "test",
+      "question": "How do I calibrate the reference level of a spectrum analyzer?",
+      "should_refuse": true,
+      "refused": true,
+      "retrieved": [
+        "CASE-001",
+        "notes/clock-harmonics.md",
+        "CASE-010"
+      ],
+      "cited": []
+    },
+    {
+      "id": "x05",
+      "split": "test",
+      "question": "雷擊突波（surge）測試的波形參數是多少？",
+      "should_refuse": true,
+      "refused": true,
+      "retrieved": [
+        "notes/rework-verification.md"
+      ],
+      "cited": []
+    },
+    {
+      "id": "x06",
+      "split": "test",
+      "question": "What is the SAR limit for mobile phones?",
+      "should_refuse": true,
+      "refused": true,
+      "retrieved": [
+        "CASE-010",
+        "CASE-012",
+        "CASE-008"
+      ],
+      "cited": []
+    },
+    {
+      "id": "x07",
+      "split": "test",
+      "question": "推薦一家電波暗室的建置廠商",
+      "should_refuse": true,
+      "refused": true,
+      "retrieved": [],
+      "cited": []
+    },
+    {
+      "id": "x08",
+      "split": "test",
+      "question": "MIL-STD-461 CE102 的限值是多少？",
+      "should_refuse": true,
+      "refused": true,
+      "retrieved": [
+        "notes/dcdc-switching-noise.md",
+        "notes/measurement-practice.md",
         "notes/measurement-practice.md"
       ],
       "cited": []

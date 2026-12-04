@@ -45,6 +45,23 @@ class Answer:
 class Thresholds:
     min_coverage: float = 0.5
     min_cosine: float = 0.55
+    # Secondary citations must be within this cosine of the best grounded hit
+    # (hybrid mode only; None disables the relative cutoff).
+    max_cosine_gap: float | None = None
+
+
+def citable(hits: list[Hit], th: Thresholds) -> list[Hit]:
+    """Grounded hits, minus secondary ones much weaker (by cosine) than the best."""
+    grounded_hits = [h for h in hits if grounded(h, th)]
+    if th.max_cosine_gap is None or not grounded_hits:
+        return grounded_hits
+    cosines = [h.cosine for h in grounded_hits if h.cosine is not None]
+    if not cosines:
+        return grounded_hits
+    floor = max(cosines) - th.max_cosine_gap
+    return [
+        h for i, h in enumerate(grounded_hits) if i == 0 or h.cosine is None or h.cosine >= floor
+    ]
 
 
 def grounded(hit: Hit, th: Thresholds) -> bool:
@@ -83,7 +100,7 @@ def answer_question(
     llm: LLM | None = None,
 ) -> Answer:
     th = thresholds or Thresholds()
-    hits = [h for h in index.search(question, top_k=top_k) if grounded(h, th)]
+    hits = citable(index.search(question, top_k=top_k), th)
     if not hits:
         return Answer(question, REFUSAL, True, [], index.mode)
 
