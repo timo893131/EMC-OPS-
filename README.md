@@ -93,17 +93,18 @@ last column.
 
 | What | Result | Reproduce |
 |---|---|---|
-| Import + analysis of a 10,009-point RE scan, full service path (parse, store in SQLite, evaluate) | **0.73 s** median of 5 (core parse 0.05 s + evaluate 0.50 s) | `make bench` |
+| Import + analysis of a 10,009-point RE scan, full service path (parse, store in SQLite, evaluate) | **0.73 s** median of 5 on Python 3.13 (core parse 0.05 s + evaluate 0.50 s); **0.88 s** on Python 3.12 from a fresh clone | `make bench` |
 | Tests | **156** passed (unit, API, golden reports, MCP over stdio, eval) | `make test` |
 | Coverage | **96 %** overall, **99 %** for `emc_labops/core` | `make cov` |
-| RAG Hit@3, 22-question set | **1.00** (hybrid and BM25-only) | `make eval` / `make eval-bm25` |
+| RAG Hit@3, 22-question set | **1.00** (hybrid and BM25-only) | `make model && make eval` (hybrid) / `make eval-bm25` |
 | RAG citation accuracy | **0.72** hybrid · **0.93** BM25-only | `make eval` / `make eval-bm25` |
 | Refusal on should-refuse questions | **1.00** (5/5) in both modes | `make eval` |
 | False refusals | **0.00** hybrid · **0.12** BM25-only (2/17) | `make eval` / `make eval-bm25` |
 
-Bench machine: 4-vCPU cloud VM (Intel Xeon @ 2.30 GHz), Python 3.13, run on 2026-12-04;
+Bench machine: 4-vCPU cloud VM (Intel Xeon @ 2.30 GHz), run on 2026-12-04;
 `make bench` prints the CPU and Python version with the timings, so run it on your own
-hardware for comparable numbers. Eval runs use extractive answers (no LLM) and are written
+hardware for comparable numbers. Without `make model`, `make eval` runs BM25-only and
+reproduces the BM25 column. Eval runs use extractive answers (no LLM) and are written
 to [`eval/results/`](eval/results/). CI (GitHub Actions) runs ruff, mypy, the tests with
 coverage, the limit-table check, the offline (BM25-only) eval and a Docker build with a
 health check on every push.
