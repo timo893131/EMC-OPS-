@@ -1,23 +1,38 @@
 # EMC LabOps
 
-Test-data platform for an EMC lab, designed for on-premises deployment: import EMI scans,
-compute margins and PASS / MARGINAL / NEEDS_QP / FAIL, compare before/after rework, suggest
-clock-harmonic source candidates, produce reports, answer debugging questions from notes and
-past cases with citations (RAG), and expose read-only tools to AI assistants over MCP.
+[![CI](https://github.com/timo893131/EMC-OPS-/actions/workflows/ci.yml/badge.svg)](https://github.com/timo893131/EMC-OPS-/actions/workflows/ci.yml)
 
-> **Status:** M0 (skeleton), M1 (analysis core + CLI), M2 (web service, reports, Docker) and
-> M3 (case library, RAG, evaluation, MCP server) done. **All demo data is synthetic**
-> (fictional products, generated spectra). Core features work offline without any API key.
+**Problem.** In an EMC lab, scan results end up as instrument exports and screenshots. Engineers
+compute margins by hand, re-derive "which clock is this peak?" every time, compare rework
+before/after by overlaying pictures, and the lessons of past debugging live in people's heads.
+
+**Solution.** EMC LabOps imports EMI scans, computes the margin to the applicable limit and a
+verdict (`FAIL` / `NEEDS_QP` / `MARGINAL` / `PASS`), compares rework runs point by point,
+lists clock-harmonic source candidates, and writes HTML / PDF / Excel reports with file
+hashes for traceability. Past cases and debugging notes are searchable with cited answers
+(RAG), and AI agents can query everything through a read-only MCP server. It is designed for
+on-premises deployment: one `docker compose up`, no outbound network needed.
+
+**All demo data is synthetic** (fictional products, generated spectra).
+
+| Run detail: spectrum, limits, worst points, harmonic candidates | Rework verification report |
+|---|---|
+| ![Spectrum with limit lines and worst points](docs/img/spectrum.png) | ![Before/after compare report](docs/img/compare-report.png) |
+
+Demo video (90 s, silent with captions): [`docs/media/demo.mp4`](docs/media/demo.mp4) ·
+Q&A with citations: [`docs/img/ask.png`](docs/img/ask.png)
 
 ## Quick start (Docker)
 
 ```bash
+git clone https://github.com/timo893131/EMC-OPS- emc-labops && cd emc-labops
 docker compose up
 ```
 
 Open <http://localhost:8000>. On first start the synthetic demo data (21 runs, 12 cases) is
-generated and imported. API docs: <http://localhost:8000/docs>. Deployment details, PostgreSQL
-and restricted-network builds: [`docs/deploy.md`](docs/deploy.md).
+generated and imported. API docs: <http://localhost:8000/docs>; health:
+<http://localhost:8000/health>. PostgreSQL, the embedding model, the optional LLM and
+restricted-network builds: [`docs/deploy.md`](docs/deploy.md).
 
 | Page | Path |
 |---|---|
@@ -33,23 +48,65 @@ REST API: `POST /runs`, `GET /runs`, `GET /runs/{id}`, `GET /runs/{id}/analysis`
 `GET /cases/search?q=`, `POST /ask`, `GET /trend`, `GET /health`; reports at
 `/runs/{id}/report.html|report.pdf|peaks.xlsx` and `/compare/report.html|report.pdf`.
 
-## Quick start (CLI / development)
+## Quick start (from source)
+
+Python ≥ 3.12. PDF reports need the Pango libraries (Debian/Ubuntu:
+`sudo apt-get install libpango-1.0-0 libpangoft2-1.0-0 fonts-wqy-zenhei`).
 
 ```bash
-pip install -e ".[dev]"
-make demo-data          # writes data/demo/runs/*.csv|yaml and data/demo/cases.yaml
+python3 -m venv .venv && . .venv/bin/activate
+make install            # pip install -e ".[dev,vectors,llm]"
+make demo-data          # synthetic scans + cases -> data/demo/
 make validate-limits
 emc-labops analyze data/demo/runs/AUR-EVT-RE.csv
 emc-labops compare data/demo/runs/AUR-EVT-RE.csv data/demo/runs/AUR-EVT-RE-R1.csv
 emc-labops harmonics 336
-emc-labops ask "展頻時脈對 QP 讀值的影響"   # answer with citations (needs EMC_LABOPS_SEED_DEMO=true once)
-make eval               # RAG evaluation -> eval/results/<date>.json
-make mcp                # read-only MCP server on stdio
-make check              # ruff + mypy (core) + pytest
-make cov                # coverage
-make bench              # import + analysis timing of a ~10k-point scan
 make serve              # web service on http://127.0.0.1:8000 with demo data
+make model              # optional: local embedding model (~230 MB) for hybrid retrieval
 ```
+
+## Architecture
+
+```mermaid
+flowchart LR
+    IN["Scan files + metadata"] --> IMP["importers<br/>validate · SHA-256"]
+    LIM["limits/*.yaml"] --> CORE
+    IMP --> CORE["core<br/>margin · verdict · compare · harmonics"]
+    CORE --> SVC["services.LabOps"]
+    SVC <--> DB[("DB<br/>SQLite / PostgreSQL")]
+    KN["knowledge/ notes"] --> RAG["RAG<br/>BM25 ⊕ vectors, cited answers"]
+    DB --> RAG
+    SVC <--> RAG
+    SVC --> API["REST API"]
+    SVC --> WEB["Web pages"]
+    SVC --> REP["Reports<br/>HTML · PDF · Excel"]
+    SVC --> MCP["MCP server<br/>read-only tools"]
+```
+
+Every interface goes through one service layer, and every EMC rule lives in `core` (pure
+functions on `Decimal`). Details: [`docs/architecture.md`](docs/architecture.md).
+
+## Measured results
+
+All numbers below were measured by the author and can be reproduced with the command in the
+last column.
+
+| What | Result | Reproduce |
+|---|---|---|
+| Import + analysis of a 10,009-point RE scan, full service path (parse, store in SQLite, evaluate) | **0.73 s** median of 5 (core parse 0.05 s + evaluate 0.50 s) | `make bench` |
+| Tests | **156** passed (unit, API, golden reports, MCP over stdio, eval) | `make test` |
+| Coverage | **96 %** overall, **99 %** for `emc_labops/core` | `make cov` |
+| RAG Hit@3, 22-question set | **1.00** (hybrid and BM25-only) | `make eval` / `make eval-bm25` |
+| RAG citation accuracy | **0.72** hybrid · **0.93** BM25-only | `make eval` / `make eval-bm25` |
+| Refusal on should-refuse questions | **1.00** (5/5) in both modes | `make eval` |
+| False refusals | **0.00** hybrid · **0.12** BM25-only (2/17) | `make eval` / `make eval-bm25` |
+
+Bench machine: 4-vCPU cloud VM (Intel Xeon @ 2.30 GHz), Python 3.13, run on 2026-12-04;
+`make bench` prints the CPU and Python version with the timings, so run it on your own
+hardware for comparable numbers. Eval runs use extractive answers (no LLM) and are written
+to [`eval/results/`](eval/results/). CI (GitHub Actions) runs ruff, mypy, the tests with
+coverage, the limit-table check, the offline (BM25-only) eval and a Docker build with a
+health check on every push.
 
 ## Rules in one place
 
@@ -75,7 +132,7 @@ make serve              # web service on http://127.0.0.1:8000 with demo data
   `ANTHROPIC_API_KEY` is set in the environment; an LLM answer without a valid `[n]`
   citation is discarded in favour of the extractive one.
 
-### Evaluation
+### Evaluation details
 
 `make eval` runs `eval/questions.yaml` (22 questions written for this project: 17 answerable,
 5 that must be refused) against a fresh database seeded with the demo data and writes
@@ -119,16 +176,43 @@ Claude Desktop (`claude_desktop_config.json`), with the project checked out at
 }
 ```
 
-Then ask, for example: "Which demo runs fail, and what changed after the AUR rework?"
+Example: asked *"Did the AUR rework fix the radiated emission failure, and where did the
+48 MHz peak come from?"*, an agent calls `compare_runs` and `find_harmonic_sources`. These are
+the real responses (trimmed) from the demo data:
+
+```json
+{
+  "before_verdict": "FAIL",
+  "after_verdict": "MARGINAL",
+  "before_min_margin_db": -3.7,
+  "after_min_margin_db": 2.57,
+  "worst_margin_change_db": 6.27,
+  "summary": "Worst margin -3.70 dB -> +2.57 dB; verdict FAIL -> MARGINAL; 0 new / 2 disappeared peak(s)"
+}
+```
+
+```json
+["≈ USB2 PLL ref (48 MHz) × 1, error 0.055 MHz (candidate)"]
+```
+
 The tests drive the same server with the MCP Python SDK client, both in-process and as a
 stdio subprocess (`tests/unit/test_mcp.py`).
 
 Design choices are logged in [`docs/decisions.md`](docs/decisions.md).
 
-## Disclaimers
+## Limitations and disclaimers
 
-* Limit tables in `limits/` are reference values transcribed from public secondary sources;
-  each file says so. **Verify against a legally obtained copy of the official standard.**
-* Demo data is generated by `scripts/generate_demo_data.py`; no real product data is included.
+* **Synthetic data.** Demo scans and cases are generated by `scripts/generate_demo_data.py`
+  for fictional products; no real product or company data is included.
+* **Limit tables need checking.** The files in `limits/` are reference values transcribed
+  from public secondary sources; each file says so. **Verify against a legally obtained copy
+  of the official standard** before relying on a verdict.
+* **Harmonic sources are guesses.** Candidates are frequency matches (`f ≈ n × f0`), not proof;
+  confirm with a near-field probe or by changing the clock.
+* **Corrections are not modelled.** Antenna factors and cable loss are assumed to be already
+  applied (a `correction_db` field is reserved).
+* **No user accounts.** Put the service behind your reverse proxy or SSO for multi-user use.
+* **RAG is only as good as its notes.** The evaluation set is small and written by the
+  author; treat the scores as a regression check, not a benchmark.
 * Knowledge notes are written for this project from general EMC engineering knowledge; no
   application note or standard text is copied.
