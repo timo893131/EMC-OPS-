@@ -9,7 +9,8 @@ Metric definitions (also in docs/decisions.md):
 - false_refusal_rate: answerable questions that were refused (lower is better).
 
 Questions carry a split: ``dev`` (seen while building; thresholds may be tuned on
-it) or ``test`` (held out, report only). Metrics are given overall and per split.
+it), ``test`` and ``test2`` (held out, report only; test2 targets cross-lingual
+retrieval). Metrics are given overall and per split.
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ class Question(BaseModel):
     question: str
     expected_sources: list[str] = Field(default_factory=list)
     should_refuse: bool = False
-    split: Literal["dev", "test"] = "dev"
+    split: Literal["dev", "test", "test2"] = "dev"
 
 
 def load_questions(path: Path) -> list[Question]:
@@ -95,7 +96,7 @@ def run(ops: LabOps, questions: list[Question], k: int = 3) -> EvalReport:
         **_metrics(rows, k),
         "by_split": {
             split: _metrics([r for r in rows if r["split"] == split], k)
-            for split in ("dev", "test")
+            for split in ("dev", "test", "test2")
             if any(r["split"] == split for r in rows)
         },
         "retrieval_mode": idx.mode,

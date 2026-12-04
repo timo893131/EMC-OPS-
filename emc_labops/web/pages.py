@@ -204,6 +204,7 @@ async def cases_new(request: Request, ops: Ops) -> Response:
             else None,
             "linked_run_ids": _split(f.get("linked_run_ids")),
             "tags": _split(f.get("tags")),
+            "summary_zh": str(f.get("summary_zh", "")).strip(),
         }
         from emc_labops.api.schemas import CaseIn
 

@@ -1,6 +1,7 @@
 # Demo debugging cases. Fictional, written for this project (no company data).
 - case_id: CASE-001
   title: 48 MHz comb from USB2 PLL reference exceeds QP at 240-480 MHz
+  summary_zh: USB2 PLL 48 MHz 參考時脈的奇次諧波在 240、336、432 MHz 的輻射 QP 超標（水平極化，336 MHz 最差）。走線靠近板邊，經前置 USB 線輻射。對策：振盪器輸出加 600 Ω@100MHz 磁珠與 10 pF 對地電容，並將走線改離板邊；改善 6.2 dB。
   symptom: RE QP over limit at 240, 336 and 432 MHz, horizontal polarization, worst at 336 MHz.
   freq_hz_list:
   - 240000000.0
@@ -21,6 +22,7 @@
   - ferrite
 - case_id: CASE-002
   title: BCLK 100 MHz harmonics at 700-900 MHz on server node
+  summary_zh: 伺服器 CPU BCLK 100 MHz 未開展頻，300 MHz 起每 100 MHz 一根窄峰，700 與 900 MHz 的 PK 超過 QP 限值；能量從後方 I/O 屏蔽縫隙洩漏。對策：BIOS 開啟 0.5% 下展頻（SSC），後方 I/O 加導電襯墊；改善 5.8 dB。
   symptom: Narrow peaks every 100 MHz from 300 MHz up, PK above QP limit at 700 and 900 MHz.
   freq_hz_list:
   - 700000000.0
@@ -39,6 +41,7 @@
   - shielding
 - case_id: CASE-003
   title: DC-DC VCORE switching noise fails CE AV at 400 kHz-2 MHz
+  summary_zh: VCORE 降壓轉換器（DC-DC）開關節點振鈴，傳導 CE 的 AV 在 400 kHz、1.2 MHz、2 MHz 於 L1 與 N 線超標。對策：開關節點加 RC 緩衝電路（2.2 Ω + 1 nF），輸入端加 0.47 µF X 電容；改善 6.0 dB。
   symptom: CE AV over limit at 400 kHz, 1.2 MHz and 2 MHz on both L1 and N.
   freq_hz_list:
   - 400000.0
@@ -58,6 +61,7 @@
   - snubber
 - case_id: CASE-004
   title: 2.4 GHz PK exceedance near USB3 connector
+  summary_zh: 只有插上 USB3 隨身碟時，USB3 連接器附近 2.4 GHz 出現 PK 超標；懷疑 USB3 SuperSpeed 展頻雜訊與 DDR 1.2 GHz 的二次諧波。對策：改用 360° 外殼接地的連接器並加 EMI 彈片；改善 4.5 dB。
   symptom: RE PK and AV close to limit around 2.4 GHz, only when a USB3 storage device is attached.
   freq_hz_list:
   - 2400000000.0
@@ -74,6 +78,7 @@
   - grounding
 - case_id: CASE-005
   title: Ethernet 25 MHz harmonics on LAN cable
+  summary_zh: 乙太網路 25 MHz 時脈諧波在 125 與 175 MHz（垂直極化）超標，隨網路線位置變化。對策：PHY 中心抽頭改用 Bob-Smith 終端並加共模扼流圈；改善 5.0 dB。
   symptom: RE peaks at 125 and 175 MHz, vertical polarization, sensitive to LAN cable position.
   freq_hz_list:
   - 125000000.0
@@ -90,6 +95,7 @@
   - cable
 - case_id: CASE-006
   title: PFC switching harmonics dominate CE below 500 kHz
+  summary_zh: 電源 PFC 65 kHz 開關諧波主導 500 kHz 以下的傳導 CE，195 與 260 kHz 的 QP 只剩 1–2 dB 餘裕（LISN L1/N）。對策：共模扼流圈由 5 mH 加大到 10 mH；改善 4.1 dB。
   symptom: CE QP marginal (1-2 dB) at 195 kHz and 260 kHz.
   freq_hz_list:
   - 195000.0
@@ -107,6 +113,7 @@
   - cm-choke
 - case_id: CASE-007
   title: eMMC 200 MHz clock radiates through flex cable
+  summary_zh: eMMC 200 MHz 時脈走在沒有地回流的軟排線（flex）上，600 MHz 與 1 GHz 的輻射 QP 超標，打開上蓋更嚴重。對策：加 22 Ω 阻尼電阻，排線腳位改為地-訊號-地（GSG）；改善 3.6 dB。
   symptom: RE QP over limit at 600 MHz and 1 GHz region, worst with chassis top cover open.
   freq_hz_list:
   - 600000000.0
@@ -123,6 +130,7 @@
   - loop-area
 - case_id: CASE-008
   title: Audio MCLK 24.576 MHz harmonics around 98 MHz FM band
+  summary_zh: 音訊 MCLK 24.576 MHz 的諧波落在 98.3 與 122.9 MHz，接近 FM 廣播頻段。對策：時脈走線改走內層並在源端串 33 Ω 電阻；改善 4.8 dB。
   symptom: RE peaks at 98.3 MHz and 122.9 MHz, close to limit.
   freq_hz_list:
   - 98304000.0
@@ -139,6 +147,7 @@
   - return-path
 - case_id: CASE-009
   title: Broadband hump 30-80 MHz from external power adapter cable
+  summary_zh: 30–80 MHz 寬頻隆起，只有 PK 超標，來源是外接電源變壓器的 DC 線。對策：在靠近系統端的 DC 線上加夾式鐵氧體磁環；改善 3.2 dB。
   symptom: Broadband elevated floor 30-80 MHz, PK only, QP well below.
   freq_hz_list:
   - 45000000.0
@@ -155,6 +164,7 @@
   - ferrite
 - case_id: CASE-010
   title: PK over QP limit but QP passes (no rework needed)
+  summary_zh: 200 MHz 的 PK 超過 QP 限值，來源為已開展頻的 BCLK；QP 終測讀值低約 3 dB 而通過，不需修改硬體（0 dB）。重點：PK 超過 QP 限值時先做 QP 終測再判定。
   symptom: PK prescan above QP limit at 200 MHz from SSC clock; QP final measurement 3 dB lower.
   freq_hz_list:
   - 200000000.0
@@ -170,6 +180,7 @@
   - procedure
 - case_id: CASE-011
   title: Grounding of heatsink reduces 300-500 MHz emissions
+  summary_zh: CPU 散熱片浮接未接地，像貼片天線一樣把 BCLK 諧波在 300–500 MHz 輻射出去。對策：散熱片四角以彈片接地；改善 4.0 dB。
   symptom: Several BCLK harmonics 300-500 MHz near limit; floating CPU heatsink.
   freq_hz_list:
   - 300000000.0
@@ -187,6 +198,7 @@
   - clock-harmonic
 - case_id: CASE-012
   title: DDR4 1.2 GHz fundamental leaks through ventilation slots
+  summary_zh: DDR4 1.2 GHz 基頻與 3.6 GHz 從散熱通風孔洩漏，AV 超標。對策：通風孔改為 5 mm 蜂巢孔，記憶體加屏蔽罩；改善 5.5 dB。
   symptom: RE AV close to limit at 1.2 GHz and 3.6 GHz, PK fine.
   freq_hz_list:
   - 1200000000.0

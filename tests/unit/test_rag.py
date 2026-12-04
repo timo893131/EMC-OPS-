@@ -255,3 +255,16 @@ def test_relative_cosine_cutoff_drops_weak_secondary_citations() -> None:
     lex = [Hit(0, 0.03, 0.9, None), Hit(1, 0.02, 0.6, None)]
     assert citable(lex, gap) == lex
     assert citable([], gap) == []
+
+
+def test_case_chinese_summary_is_indexed(ops) -> None:  # type: ignore[no-untyped-def]
+    from emc_labops.db import repo
+    from emc_labops.rag.index import chunks_from_case
+
+    with ops.db.session() as s:
+        case = repo.get_case(s, "CASE-011")
+        assert case is not None and case.summary_zh
+        assert "摘要：" in chunks_from_case(case).text
+    # A Chinese question about an English-written case, BM25-only.
+    [(hit, _)] = ops.search_cases("散熱片浮接沒接地造成輻射", top_k=1)
+    assert hit.case_id == "CASE-011"

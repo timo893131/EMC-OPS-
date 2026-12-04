@@ -1,13 +1,13 @@
 {
   "date": "2026-12-04",
   "metrics": {
-    "hit_at_3": 0.9231,
-    "citation_accuracy": 0.8472,
-    "refusal_rate": 1.0,
-    "false_refusal_rate": 0.0769,
-    "n_questions": 52,
-    "n_answerable": 39,
-    "n_should_refuse": 13,
+    "hit_at_3": 0.9636,
+    "citation_accuracy": 0.8067,
+    "refusal_rate": 0.9412,
+    "false_refusal_rate": 0.0909,
+    "n_questions": 72,
+    "n_answerable": 55,
+    "n_should_refuse": 17,
     "by_split": {
       "dev": {
         "hit_at_3": 1.0,
@@ -19,13 +19,22 @@
         "n_should_refuse": 5
       },
       "test": {
-        "hit_at_3": 0.8636,
-        "citation_accuracy": 0.7719,
+        "hit_at_3": 0.9091,
+        "citation_accuracy": 0.7982,
         "refusal_rate": 1.0,
         "false_refusal_rate": 0.1364,
         "n_questions": 30,
         "n_answerable": 22,
         "n_should_refuse": 8
+      },
+      "test2": {
+        "hit_at_3": 1.0,
+        "citation_accuracy": 0.6667,
+        "refusal_rate": 0.75,
+        "false_refusal_rate": 0.125,
+        "n_questions": 20,
+        "n_answerable": 16,
+        "n_should_refuse": 4
       }
     },
     "retrieval_mode": "hybrid",
@@ -68,8 +77,8 @@
       "refused": false,
       "retrieved": [
         "notes/spread-spectrum.md",
-        "notes/spread-spectrum.md",
-        "notes/measurement-practice.md"
+        "CASE-010",
+        "notes/spread-spectrum.md"
       ],
       "cited": [
         "notes/spread-spectrum.md"
@@ -341,13 +350,13 @@
       "refused": false,
       "retrieved": [
         "CASE-002",
-        "CASE-011",
-        "CASE-006"
+        "CASE-006",
+        "CASE-011"
       ],
       "cited": [
         "CASE-002",
-        "CASE-011",
-        "CASE-006"
+        "CASE-006",
+        "CASE-011"
       ],
       "expected": [
         "CASE-011"
@@ -405,7 +414,7 @@
       "retrieved": [
         "notes/rework-verification.md",
         "CASE-005",
-        "CASE-010"
+        "CASE-008"
       ],
       "cited": []
     },
@@ -430,8 +439,8 @@
       "refused": true,
       "retrieved": [
         "CASE-010",
-        "CASE-011",
-        "CASE-002"
+        "CASE-008",
+        "CASE-011"
       ],
       "cited": []
     },
@@ -530,8 +539,8 @@
       "refused": false,
       "retrieved": [
         "notes/shielding-grounding.md",
-        "notes/shielding-grounding.md",
-        "notes/common-mode-cable.md"
+        "CASE-012",
+        "CASE-011"
       ],
       "cited": [
         "notes/shielding-grounding.md"
@@ -552,7 +561,7 @@
       "retrieved": [
         "notes/shielding-grounding.md",
         "notes/common-mode-cable.md",
-        "notes/shielding-grounding.md"
+        "CASE-011"
       ],
       "cited": [
         "notes/shielding-grounding.md"
@@ -652,7 +661,7 @@
       "refused": false,
       "retrieved": [
         "notes/rework-verification.md",
-        "notes/clock-harmonics.md",
+        "notes/rework-verification.md",
         "notes/rework-verification.md"
       ],
       "cited": [
@@ -693,12 +702,12 @@
       "refused": false,
       "retrieved": [
         "notes/clock-harmonics.md",
-        "notes/clock-harmonics.md",
+        "CASE-007",
         "notes/common-mode-cable.md"
       ],
       "cited": [
         "notes/clock-harmonics.md",
-        "notes/clock-harmonics.md",
+        "CASE-007",
         "notes/common-mode-cable.md"
       ],
       "expected": [
@@ -718,7 +727,7 @@
       "retrieved": [
         "CASE-003",
         "notes/clock-harmonics.md",
-        "notes/dcdc-switching-noise.md"
+        "notes/rework-verification.md"
       ],
       "cited": [
         "CASE-003"
@@ -755,16 +764,17 @@
       "retrieved": [
         "CASE-005",
         "CASE-009",
-        "CASE-008"
+        "notes/common-mode-cable.md"
       ],
       "cited": [
-        "CASE-005"
+        "CASE-005",
+        "notes/common-mode-cable.md"
       ],
       "expected": [
         "CASE-005"
       ],
       "hit": true,
-      "citation_precision": 1.0
+      "citation_precision": 0.5
     },
     {
       "id": "t16",
@@ -850,17 +860,20 @@
       "split": "test",
       "question": "記憶體時脈從通風孔洩漏的案例後來怎麼改？",
       "should_refuse": false,
-      "refused": true,
+      "refused": false,
       "retrieved": [
+        "CASE-012",
         "notes/shielding-grounding.md",
-        "notes/clock-harmonics.md",
         "notes/clock-harmonics.md"
       ],
-      "cited": [],
+      "cited": [
+        "CASE-012"
+      ],
       "expected": [
         "CASE-012"
       ],
-      "hit": false
+      "hit": true,
+      "citation_precision": 1.0
     },
     {
       "id": "t21",
@@ -887,20 +900,17 @@
       "split": "test",
       "question": "BIOS 開啟展頻並在後側 I/O 加導電襯墊的案例",
       "should_refuse": false,
-      "refused": false,
+      "refused": true,
       "retrieved": [
         "notes/shielding-grounding.md",
         "notes/common-mode-cable.md",
         "notes/clock-harmonics.md"
       ],
-      "cited": [
-        "notes/shielding-grounding.md"
-      ],
+      "cited": [],
       "expected": [
         "CASE-002"
       ],
-      "hit": false,
-      "citation_precision": 0.0
+      "hit": false
     },
     {
       "id": "x01",
@@ -911,7 +921,7 @@
       "retrieved": [
         "notes/rework-verification.md",
         "notes/common-mode-cable.md",
-        "notes/rework-verification.md"
+        "CASE-010"
       ],
       "cited": []
     },
@@ -1003,6 +1013,392 @@
         "notes/dcdc-switching-noise.md",
         "notes/measurement-practice.md",
         "notes/measurement-practice.md"
+      ],
+      "cited": []
+    },
+    {
+      "id": "c01",
+      "split": "test2",
+      "question": "USB2 的 48 MHz 參考時脈諧波超標，後來加了什麼零件？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-001",
+        "notes/clock-harmonics.md",
+        "CASE-005"
+      ],
+      "cited": [
+        "CASE-001"
+      ],
+      "expected": [
+        "CASE-001"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "c02",
+      "split": "test2",
+      "question": "伺服器 CPU 基頻時脈在 700 到 900 MHz 的諧波怎麼解決的？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-002",
+        "notes/spread-spectrum.md",
+        "CASE-008"
+      ],
+      "cited": [
+        "CASE-002",
+        "notes/spread-spectrum.md",
+        "CASE-008"
+      ],
+      "expected": [
+        "CASE-002"
+      ],
+      "hit": true,
+      "citation_precision": 0.3333
+    },
+    {
+      "id": "c03",
+      "split": "test2",
+      "question": "核心電壓降壓轉換器讓傳導 AV 超標，改善了幾 dB？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-003",
+        "notes/dcdc-switching-noise.md",
+        "notes/dcdc-switching-noise.md"
+      ],
+      "cited": [
+        "CASE-003",
+        "notes/dcdc-switching-noise.md"
+      ],
+      "expected": [
+        "CASE-003"
+      ],
+      "hit": true,
+      "citation_precision": 0.5
+    },
+    {
+      "id": "c04",
+      "split": "test2",
+      "question": "接上 USB3 隨身碟才在 2.4 GHz 超標，換了什麼？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/common-mode-cable.md",
+        "CASE-004",
+        "CASE-012"
+      ],
+      "cited": [
+        "notes/common-mode-cable.md",
+        "CASE-004"
+      ],
+      "expected": [
+        "CASE-004"
+      ],
+      "hit": true,
+      "citation_precision": 0.5
+    },
+    {
+      "id": "c05",
+      "split": "test2",
+      "question": "網路線擺放會影響讀值的 125 MHz 峰是哪裡來的？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-005",
+        "notes/common-mode-cable.md",
+        "CASE-002"
+      ],
+      "cited": [
+        "CASE-005",
+        "notes/common-mode-cable.md",
+        "CASE-002"
+      ],
+      "expected": [
+        "CASE-005"
+      ],
+      "hit": true,
+      "citation_precision": 0.3333
+    },
+    {
+      "id": "c06",
+      "split": "test2",
+      "question": "電源供應器 PFC 在 200 kHz 附近的傳導餘裕不足，怎麼改？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-006",
+        "notes/dcdc-switching-noise.md",
+        "notes/common-mode-cable.md"
+      ],
+      "cited": [
+        "CASE-006",
+        "notes/dcdc-switching-noise.md",
+        "notes/common-mode-cable.md"
+      ],
+      "expected": [
+        "CASE-006"
+      ],
+      "hit": true,
+      "citation_precision": 0.3333
+    },
+    {
+      "id": "c07",
+      "split": "test2",
+      "question": "打開上蓋後 600 MHz 更嚴重，是排線的什麼問題？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-001",
+        "CASE-002",
+        "CASE-007"
+      ],
+      "cited": [
+        "CASE-001",
+        "CASE-002",
+        "CASE-007"
+      ],
+      "expected": [
+        "CASE-007"
+      ],
+      "hit": true,
+      "citation_precision": 0.3333
+    },
+    {
+      "id": "c08",
+      "split": "test2",
+      "question": "音訊編解碼器的主時脈諧波落在調頻廣播頻段，做了哪些修改？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/clock-harmonics.md",
+        "CASE-008",
+        "notes/clock-harmonics.md"
+      ],
+      "cited": [
+        "notes/clock-harmonics.md",
+        "CASE-008"
+      ],
+      "expected": [
+        "CASE-008"
+      ],
+      "hit": true,
+      "citation_precision": 0.5
+    },
+    {
+      "id": "c09",
+      "split": "test2",
+      "question": "外接變壓器的直流線造成 30 到 80 MHz 寬頻雜訊怎麼處理？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-009",
+        "notes/common-mode-cable.md",
+        "notes/dcdc-switching-noise.md"
+      ],
+      "cited": [
+        "CASE-009",
+        "notes/common-mode-cable.md"
+      ],
+      "expected": [
+        "CASE-009"
+      ],
+      "hit": true,
+      "citation_precision": 0.5
+    },
+    {
+      "id": "c10",
+      "split": "test2",
+      "question": "有沒有 PK 超過但準峰值量測通過、不需要改板的案例？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/spread-spectrum.md",
+        "notes/measurement-practice.md",
+        "CASE-010"
+      ],
+      "cited": [
+        "notes/spread-spectrum.md",
+        "notes/measurement-practice.md",
+        "CASE-010"
+      ],
+      "expected": [
+        "CASE-010",
+        "notes/spread-spectrum.md",
+        "notes/measurement-practice.md"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "c11",
+      "split": "test2",
+      "question": "CPU 散熱片沒有接地造成輻射，接地之後改善多少？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-011",
+        "notes/shielding-grounding.md",
+        "notes/rework-verification.md"
+      ],
+      "cited": [
+        "CASE-011"
+      ],
+      "expected": [
+        "CASE-011"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "c12",
+      "split": "test2",
+      "question": "DDR4 在 1.2 GHz 從機殼散熱孔漏出來，最後改成什麼孔型？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-012",
+        "notes/shielding-grounding.md",
+        "CASE-004"
+      ],
+      "cited": [
+        "CASE-012"
+      ],
+      "expected": [
+        "CASE-012"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "c13",
+      "split": "test2",
+      "question": "Why does a square-wave clock produce stronger odd harmonics?",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/clock-harmonics.md",
+        "notes/clock-harmonics.md",
+        "notes/clock-harmonics.md"
+      ],
+      "cited": [
+        "notes/clock-harmonics.md"
+      ],
+      "expected": [
+        "notes/clock-harmonics.md"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "c14",
+      "split": "test2",
+      "question": "How should the input capacitor be placed to shrink the high di/dt loop?",
+      "should_refuse": false,
+      "refused": true,
+      "retrieved": [
+        "notes/dcdc-switching-noise.md",
+        "CASE-003",
+        "notes/shielding-grounding.md"
+      ],
+      "cited": [],
+      "expected": [
+        "notes/dcdc-switching-noise.md"
+      ],
+      "hit": true
+    },
+    {
+      "id": "c15",
+      "split": "test2",
+      "question": "Why should only one variable be changed per rework?",
+      "should_refuse": false,
+      "refused": true,
+      "retrieved": [
+        "notes/clock-harmonics.md",
+        "notes/rework-verification.md",
+        "notes/rework-verification.md"
+      ],
+      "cited": [],
+      "expected": [
+        "notes/rework-verification.md"
+      ],
+      "hit": true
+    },
+    {
+      "id": "c16",
+      "split": "test2",
+      "question": "When does a long ventilation slot become a slot antenna?",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-012",
+        "notes/shielding-grounding.md",
+        "notes/shielding-grounding.md"
+      ],
+      "cited": [
+        "CASE-012"
+      ],
+      "expected": [
+        "notes/shielding-grounding.md",
+        "CASE-012"
+      ],
+      "hit": true,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "c17",
+      "split": "test2",
+      "question": "天線因子要怎麼校正到量測值裡？",
+      "should_refuse": true,
+      "refused": false,
+      "retrieved": [
+        "notes/measurement-practice.md",
+        "notes/measurement-practice.md",
+        "notes/measurement-practice.md"
+      ],
+      "cited": [
+        "notes/measurement-practice.md",
+        "notes/measurement-practice.md"
+      ]
+    },
+    {
+      "id": "c18",
+      "split": "test2",
+      "question": "Which oscilloscope probe is best for measuring jitter?",
+      "should_refuse": true,
+      "refused": true,
+      "retrieved": [
+        "notes/clock-harmonics.md",
+        "notes/spread-spectrum.md",
+        "notes/measurement-practice.md"
+      ],
+      "cited": []
+    },
+    {
+      "id": "c19",
+      "split": "test2",
+      "question": "輻射抗擾度（RS）測試要打多少 V/m？",
+      "should_refuse": true,
+      "refused": true,
+      "retrieved": [
+        "notes/clock-harmonics.md",
+        "notes/common-mode-cable.md",
+        "CASE-001"
+      ],
+      "cited": []
+    },
+    {
+      "id": "c20",
+      "split": "test2",
+      "question": "What are the CE marking documentation requirements for the EU?",
+      "should_refuse": true,
+      "refused": true,
+      "retrieved": [
+        "notes/dcdc-switching-noise.md",
+        "CASE-003",
+        "notes/dcdc-switching-noise.md"
       ],
       "cited": []
     }

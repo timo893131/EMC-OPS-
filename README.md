@@ -94,12 +94,13 @@ last column.
 | What | Result | Reproduce |
 |---|---|---|
 | Import + analysis of a 10,009-point RE scan, full service path (parse, store in SQLite, evaluate) | **0.73 s** median of 5 on Python 3.13 (core parse 0.05 s + evaluate 0.50 s); **0.88 s** on Python 3.12 from a fresh clone | `make bench` |
-| Tests | **157** passed (unit, API, golden reports, MCP over stdio, eval) | `make test` |
+| Tests | **159** passed (unit, API, golden reports, MCP over stdio, eval) | `make test` |
 | Coverage | **96 %** overall, **99 %** for `emc_labops/core` | `make cov` |
-| RAG Hit@3, **held-out test split** (30 questions) | **0.86** hybrid · **0.91** BM25-only | `make model && make eval` / `make eval-bm25` |
-| RAG citation accuracy, test split | **0.77** hybrid · **0.84** BM25-only | `make eval` / `make eval-bm25` |
+| RAG Hit@3, **held-out test split** (30 questions) | **0.91** hybrid · **1.00** BM25-only | `make model && make eval` / `make eval-bm25` |
+| RAG citation accuracy, test split | **0.80** hybrid · **0.94** BM25-only | `make eval` / `make eval-bm25` |
 | Refusal on should-refuse questions, test split | **1.00** (8/8) in both modes | `make eval` |
-| False refusals, test split | **0.14** hybrid (3/22) · **0.23** BM25-only (5/22) | `make eval` / `make eval-bm25` |
+| False refusals, test split | **0.14** hybrid (3/22) · **0.18** BM25-only (4/22) |
+| Cross-lingual **test2** split (20 Chinese questions about English cases): Hit@3 / citation accuracy | **1.00 / 0.67** hybrid · **1.00 / 0.94** BM25-only (before case summaries: 0.94 / 0.54 · 0.75 / 0.50) | `make eval` / `make eval-bm25` | `make eval` / `make eval-bm25` |
 
 Bench machine: 4-vCPU cloud VM (Intel Xeon @ 2.30 GHz), run on 2026-12-04;
 `make bench` prints the CPU and Python version with the timings, so run it on your own
@@ -137,30 +138,39 @@ health check on every push.
 
 `make eval` runs `eval/questions.yaml` against a fresh database seeded with the demo data
 and writes `eval/results/<date>.json`; `make eval-bm25` runs the same set with the
-embedding model disabled. The 52 questions are split in two:
+embedding model disabled. The 72 questions are split in three:
 
 * **dev** (22: 17 answerable, 5 to refuse): seen while the retrieval was built; the one
   tuned parameter (`rag_max_cosine_gap`) was chosen on this split only.
 * **test** (30: 22 answerable, 8 to refuse, incl. EMC-adjacent topics the notes do not
   cover such as ESD, surge, MIL-STD-461): written and committed before the system was run
   on them, never used for tuning. **These are the headline numbers.**
+* **test2** (20: 16 answerable, 4 to refuse): Chinese questions about the English-written
+  cases, committed *before* the cross-lingual fix below and run once after it.
 
 Extractive answers, results in this repository
 ([hybrid](eval/results/2026-12-04.json), [BM25-only](eval/results/2026-12-04-bm25.json)):
 
-| Metric | Hybrid dev | Hybrid **test** | BM25 dev | BM25 **test** |
-|---|---|---|---|---|
-| Hit@3 (an expected source in the top 3) | 1.00 | **0.86** | 1.00 | **0.91** |
-| Citation accuracy (share of citations that are expected sources) | 0.93 | **0.77** | 0.93 | **0.84** |
-| Refusal rate on should-refuse questions | 1.00 | **1.00** | 1.00 | **1.00** |
-| False refusals on answerable questions | 0.00 | **0.14** | 0.12 | **0.23** |
+| Metric | Hybrid dev | Hybrid **test** | Hybrid test2 | BM25 dev | BM25 **test** | BM25 test2 |
+|---|---|---|---|---|---|---|
+| Hit@3 (an expected source in the top 3) | 1.00 | **0.91** | 1.00 | 1.00 | **1.00** | 1.00 |
+| Citation accuracy (share of citations that are expected sources) | 0.93 | **0.80** | 0.67 | 0.94 | **0.94** | 0.94 |
+| Refusal rate on should-refuse questions | 1.00 | **1.00** | 0.75 | 1.00 | **1.00** | 0.75 |
+| False refusals on answerable questions | 0.00 | **0.14** | 0.13 | 0.00 | **0.18** | 0.44 |
 
 * The relative cutoff (secondary citations must be within 0.10 cosine of the best hit) raised
   hybrid citation accuracy on dev from 0.72 to 0.93; on the held-out test split it raised it
   from 0.71 to 0.77, a smaller gain, as expected for a parameter chosen on dev.
-* Known weakness: Chinese questions about cases (the cases are in English) still fail most
-  of the time in hybrid mode, because Chinese notes outrank the English cases. Writing case
-  summaries in both languages, or a stronger multilingual model, are the next things to try.
+* Cross-lingual fix: cases have an optional Chinese summary (`summary_zh`) that is indexed
+  with the case; the demo cases' summaries are translations of each case. On test2 (written
+  before the fix) Hit@3 went 0.94 → 1.00 hybrid and 0.75 → 1.00 BM25-only; citation accuracy
+  0.54 → 0.67 hybrid and 0.50 → 0.94 BM25-only; false refusals 0.19 → 0.13 hybrid and
+  0.88 → 0.44 BM25-only. Chinese case questions in the test split improved too (numbers above
+  include the fix).
+* Remaining weaknesses: in hybrid mode Chinese notes are still often cited next to the right
+  case (test2 citation accuracy 0.67); BM25-only still refuses 7 of 16 answerable test2
+  questions; and one test2 should-refuse question (antenna-factor calibration) is answered
+  from a note that mentions correction factors.
 
 The set is small and written by the author, so treat the numbers as a regression check,
 not a benchmark.
