@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ run.run_id }}{% endblock %}
+{% block head %}<script src="/static/plotly.min.js"></script>{% endblock %}
+{% block body %}
+<h1>{{ run.run_id }} <span class="badge {{ ev.verdict }}">{{ ev.verdict }}</span></h1>
+<p>最差 Margin <b>{{ ev.min_margin_db | db }} dB</b>（guard band {{ ev.guard_band_db }} dB）·
+ {{ ev.failures | length }} 個最終讀值超標 · {{ ev.needs_final | length }} 個 PK 峰需 QP/AV 複測 ·
+ <a href="/runs/{{ run.run_id }}/report.html">HTML 報告</a> ·
+ <a href="/runs/{{ run.run_id }}/report.pdf">PDF</a> ·
+ <a href="/runs/{{ run.run_id }}/peaks.xlsx">Excel 峰值表</a>
+ {% if run.parent_run_id %} · <a href="/ui/compare?before={{ run.parent_run_id }}&after={{ run.run_id }}">與 {{ run.parent_run_id }} 比對</a>{% endif %}</p>
+{% if ev.needs_final %}<div class="card error">PK 峰值超過 QP/AV 限值但沒有最終量測：判定為 <b>NEEDS_QP</b>（需複測），不是 FAIL。</div>{% endif %}
+<div class="card"><div id="spectrum"></div></div>
+<script>(function(){const f={{ figure | safe }};Plotly.newPlot('spectrum',f.data,f.layout,{responsive:true});})();</script>
+<div class="card">
+<h2>最差 {{ ev.worst | length }} 點與可能的時脈來源（推測）</h2>
+<table>
+<tr><th>#</th><th class="num">頻率 (MHz)</th><th>Det</th><th>Pol</th><th class="num">Level</th><th class="num">Limit</th><th class="num">Margin</th><th>可能來源（推測，依次數、誤差、奇次排序）</th></tr>
+{% for e in ev.worst %}{% set h = hints[loop.index0] %}
+<tr class="{{ 'over' if e.margin_db < 0 }}"><td class="num">{{ loop.index }}</td><td class="num">{{ e.frequency_hz | mhz }}</td>
+<td>{{ e.point.detector }}{% if e.kind == 'pk_screen' %} <span class="hint">vs {{ e.limit_detector }}</span>{% endif %}</td>
+<td>{{ e.point.polarization or '-' }}</td><td class="num">{{ '%.2f' % e.point.level }}</td>
+<td class="num">{{ e.limit_detector }} {{ '%.2f' % e.limit_db }}</td><td class="num">{{ e.margin_db | db }}</td>
+<td>{% for c in h.candidates[:3] %}<div>{{ c.describe() }}</div>{% else %}<span class="muted">無符合的已知時脈</span>{% endfor %}</td></tr>
+{% endfor %}
+</table>
+</div>
+<div class="card">
+<h2>中繼資料與追溯</h2>
+<table>
+<tr><td>產品 / Build</td><td>{{ run.product }} / {{ run.build }}</td></tr>
+<tr><td>類型 / 標準</td><td>{{ run.test_type }} · {{ run.standard }} Class {{ run.limit_class }}{% if run.distance_m %} · {{ run.distance_m | float }} m{% endif %}</td></tr>
+<tr><td>日期</td><td>{{ run.date }}</td></tr><tr><td>備註</td><td>{{ run.notes }}</td></tr>
+<tr><td>限值表</td><td>{{ table.name }} — {{ table.source }}<br><span class="muted">{{ table.verify_notice }}</span></td></tr>
+<tr><td>來源檔</td><td>{{ run.source_filename }}（{{ run.importer }}，{{ ra.points | length }} 點）</td></tr>
+<tr><td>SHA-256</td><td class="mono">{{ run.source_sha256 }}</td></tr>
+<tr><td>匯入</td><td>{{ run.imported_at }} · EMC LabOps {{ run.tool_version }}</td></tr>
+</table>
+</div>
+{% endblock %}

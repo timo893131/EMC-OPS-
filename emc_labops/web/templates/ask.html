@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}問答{% endblock %}
+{% block body %}
+<h1>問答</h1>
+<div class="card"><p class="muted">從除錯筆記、使用者文件與案例庫檢索（{{ 'BM25＋向量混合檢索' if answer and answer.mode == 'hybrid' else '檢索模式見 /health' if not answer else 'BM25 檢索（未安裝本地 embedding 模型）' }}）。回答一律附引用；找不到依據時明確拒答。</p>
+<form class="inline" method="get"><label>問題<input name="q" value="{{ q }}" size="60" maxlength="1000" placeholder="USB3 附近 2.4 GHz 超標怎麼處理過"></label><button>查詢</button></form></div>
+{% if answer %}<div class="card">
+{% if answer.refused %}<p><b>{{ answer.answer }}</b></p>
+{% else %}<div class="answer">{{ answer.answer }}</div>
+<p class="muted">回答方式：{{ '擷取式（未使用 LLM）' if answer.generator == 'extractive' else 'LLM（' ~ answer.generator ~ '）' }}</p>
+<h2>引用</h2>
+<ol>{% for c in answer.citations %}<li><b>{{ c.source }}</b>{% if c.section %} § {{ c.section }}{% endif %} — {{ c.title }}
+<br><span class="muted">{{ c.snippet }}</span>
+<br><span class="muted">覆蓋率 {{ '%.2f' % c.coverage }}{% if c.cosine is not none %}，cosine {{ '%.2f' % c.cosine }}{% endif %}</span></li>{% endfor %}</ol>
+{% endif %}
+</div>{% endif %}
+{% endblock %}

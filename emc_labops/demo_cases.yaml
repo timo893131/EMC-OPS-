@@ -1,0 +1,203 @@
+# Demo debugging cases. Fictional, written for this project (no company data).
+- case_id: CASE-001
+  title: 48 MHz comb from USB2 PLL reference exceeds QP at 240-480 MHz
+  symptom: RE QP over limit at 240, 336 and 432 MHz, horizontal polarization, worst at 336 MHz.
+  freq_hz_list:
+  - 240000000.0
+  - 336000000.0
+  - 432000000.0
+  test_type: RE
+  suspected_source: USB2 PLL 48 MHz reference trace routed near board edge
+  hypothesis: Odd harmonics of 48 MHz couple to the front USB cable which acts as an antenna.
+  actions: Added 600 ohm@100MHz ferrite bead and 10 pF shunt cap at the oscillator output; re-routed trace
+    away from the board edge.
+  result_delta_db: 6.2
+  linked_run_ids:
+  - AUR-EVT-RE
+  - AUR-EVT-RE-R1
+  tags:
+  - clock-harmonic
+  - usb
+  - ferrite
+- case_id: CASE-002
+  title: BCLK 100 MHz harmonics at 700-900 MHz on server node
+  symptom: Narrow peaks every 100 MHz from 300 MHz up, PK above QP limit at 700 and 900 MHz.
+  freq_hz_list:
+  - 700000000.0
+  - 900000000.0
+  test_type: RE
+  suspected_source: CPU BCLK without spread spectrum; rear I/O shield gap
+  hypothesis: Un-spread BCLK energy leaks through the rear I/O opening.
+  actions: Enabled 0.5% down-spread SSC in BIOS and added a conductive gasket on the rear I/O.
+  result_delta_db: 5.8
+  linked_run_ids:
+  - BOR-EVT-RE
+  - BOR-EVT-RE-R1
+  tags:
+  - clock-harmonic
+  - ssc
+  - shielding
+- case_id: CASE-003
+  title: DC-DC VCORE switching noise fails CE AV at 400 kHz-2 MHz
+  symptom: CE AV over limit at 400 kHz, 1.2 MHz and 2 MHz on both L1 and N.
+  freq_hz_list:
+  - 400000.0
+  - 1200000.0
+  - 2000000.0
+  test_type: CE
+  suspected_source: VCORE buck converter switch node ringing
+  hypothesis: Fast switch-node edges excite differential-mode noise into the AC input.
+  actions: Added RC snubber (2.2 ohm + 1 nF) at switch node; increased X-cap to 0.47 uF.
+  result_delta_db: 6.0
+  linked_run_ids:
+  - CIR-EVT-CE
+  - CIR-EVT-CE-R1
+  tags:
+  - dc-dc
+  - conducted
+  - snubber
+- case_id: CASE-004
+  title: 2.4 GHz PK exceedance near USB3 connector
+  symptom: RE PK and AV close to limit around 2.4 GHz, only when a USB3 storage device is attached.
+  freq_hz_list:
+  - 2400000000.0
+  test_type: RE
+  suspected_source: USB3 SuperSpeed spread spectrum and DDR 1.2 GHz 2nd harmonic
+  hypothesis: USB3 cable shield poorly terminated at the receptacle; DDR 2nd harmonic coincides.
+  actions: Replaced USB3 receptacle with 360-degree shell grounding; added EMI fingers.
+  result_delta_db: 4.5
+  linked_run_ids: []
+  tags:
+  - usb3
+  - 2.4GHz
+  - cable
+  - grounding
+- case_id: CASE-005
+  title: Ethernet 25 MHz harmonics on LAN cable
+  symptom: RE peaks at 125 and 175 MHz, vertical polarization, sensitive to LAN cable position.
+  freq_hz_list:
+  - 125000000.0
+  - 175000000.0
+  test_type: RE
+  suspected_source: Ethernet PHY 25 MHz crystal, common-mode on RJ45
+  hypothesis: Common-mode current on the LAN cable due to missing Bob-Smith termination.
+  actions: Populated Bob-Smith termination and a common-mode choke on the PHY center taps.
+  result_delta_db: 5.0
+  linked_run_ids: []
+  tags:
+  - ethernet
+  - common-mode
+  - cable
+- case_id: CASE-006
+  title: PFC switching harmonics dominate CE below 500 kHz
+  symptom: CE QP marginal (1-2 dB) at 195 kHz and 260 kHz.
+  freq_hz_list:
+  - 195000.0
+  - 260000.0
+  test_type: CE
+  suspected_source: PSU PFC stage at 65 kHz
+  hypothesis: Insufficient common-mode inductance in the input filter.
+  actions: Increased CM choke from 5 mH to 10 mH; verified with LISN on L1 and N.
+  result_delta_db: 4.1
+  linked_run_ids: []
+  tags:
+  - psu
+  - pfc
+  - conducted
+  - cm-choke
+- case_id: CASE-007
+  title: eMMC 200 MHz clock radiates through flex cable
+  symptom: RE QP over limit at 600 MHz and 1 GHz region, worst with chassis top cover open.
+  freq_hz_list:
+  - 600000000.0
+  - 1000000000.0
+  test_type: RE
+  suspected_source: eMMC/SD 200 MHz clock on flex cable without ground return
+  hypothesis: Flex cable lacks an adjacent ground return, creating a large loop.
+  actions: Added series 22 ohm damping resistor and ground-signal-ground pinout on the flex.
+  result_delta_db: 3.6
+  linked_run_ids: []
+  tags:
+  - clock-harmonic
+  - flex
+  - loop-area
+- case_id: CASE-008
+  title: Audio MCLK 24.576 MHz harmonics around 98 MHz FM band
+  symptom: RE peaks at 98.3 MHz and 122.9 MHz, close to limit.
+  freq_hz_list:
+  - 98304000.0
+  - 122880000.0
+  test_type: RE
+  suspected_source: Audio codec MCLK
+  hypothesis: MCLK routed on outer layer across a split plane.
+  actions: Moved MCLK to inner layer referenced to solid ground; added 33 ohm source resistor.
+  result_delta_db: 4.8
+  linked_run_ids: []
+  tags:
+  - clock-harmonic
+  - audio
+  - return-path
+- case_id: CASE-009
+  title: Broadband hump 30-80 MHz from external power adapter cable
+  symptom: Broadband elevated floor 30-80 MHz, PK only, QP well below.
+  freq_hz_list:
+  - 45000000.0
+  - 60000000.0
+  test_type: RE
+  suspected_source: DC output cable of the external adapter
+  hypothesis: Switching noise from the adapter couples as common-mode onto the DC cable.
+  actions: Clamp ferrite on the DC cable near the system end.
+  result_delta_db: 3.2
+  linked_run_ids: []
+  tags:
+  - broadband
+  - cable
+  - ferrite
+- case_id: CASE-010
+  title: PK over QP limit but QP passes (no rework needed)
+  symptom: PK prescan above QP limit at 200 MHz from SSC clock; QP final measurement 3 dB lower.
+  freq_hz_list:
+  - 200000000.0
+  test_type: RE
+  suspected_source: CPU BCLK with SSC enabled
+  hypothesis: Spread-spectrum lowers QP and AV readings compared to PK.
+  actions: Performed QP final measurement at the maximised height/azimuth; no hardware change.
+  result_delta_db: 0.0
+  linked_run_ids: []
+  tags:
+  - needs-qp
+  - ssc
+  - procedure
+- case_id: CASE-011
+  title: Grounding of heatsink reduces 300-500 MHz emissions
+  symptom: Several BCLK harmonics 300-500 MHz near limit; floating CPU heatsink.
+  freq_hz_list:
+  - 300000000.0
+  - 400000000.0
+  - 500000000.0
+  test_type: RE
+  suspected_source: Floating heatsink acting as patch antenna above the CPU
+  hypothesis: Heatsink capacitively couples die noise and radiates.
+  actions: Grounded heatsink to chassis at four corners via spring contacts.
+  result_delta_db: 4.0
+  linked_run_ids: []
+  tags:
+  - grounding
+  - heatsink
+  - clock-harmonic
+- case_id: CASE-012
+  title: DDR4 1.2 GHz fundamental leaks through ventilation slots
+  symptom: RE AV close to limit at 1.2 GHz and 3.6 GHz, PK fine.
+  freq_hz_list:
+  - 1200000000.0
+  - 3600000000.0
+  test_type: RE
+  suspected_source: DDR4 clock / memory bus
+  hypothesis: Long ventilation slots behave as slot antennas above 1 GHz.
+  actions: Replaced slots with honeycomb pattern of 5 mm holes; added memory shield can.
+  result_delta_db: 5.5
+  linked_run_ids: []
+  tags:
+  - ddr
+  - shielding
+  - aperture

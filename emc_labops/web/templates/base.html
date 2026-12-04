@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}EMC LabOps{% endblock %} · EMC LabOps</title>
+<link rel="stylesheet" href="/static/style.css">
+{% block head %}{% endblock %}
+</head>
+<body>
+<header>
+  <a class="brand" href="/">EMC LabOps</a>
+  <a href="/">量測列表</a><a href="/ui/upload">上傳</a><a href="/ui/compare">比對</a>
+  <a href="/ui/dashboard">趨勢</a><a href="/ui/cases">案例庫</a><a href="/ui/ask">問答</a>
+  <a href="/docs">API</a>
+</header>
+<main>
+{% block body %}{% endblock %}
+<p class="muted">示範資料為合成資料；限值表需以正式標準核對；諧波來源僅為推測。EMC LabOps {{ version }}</p>
+</main>
+</body>
+</html>

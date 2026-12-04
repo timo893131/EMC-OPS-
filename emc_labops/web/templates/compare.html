@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}比對{% endblock %}
+{% block head %}<script src="/static/plotly.min.js"></script>{% endblock %}
+{% block body %}
+<h1>改善前後比對</h1>
+<form class="inline card" method="get">
+  <label>改善前<select name="before">{% for r in runs %}<option {{ 'selected' if r.run_id == before }}>{{ r.run_id }}</option>{% endfor %}</select></label>
+  <label>改善後<select name="after">{% for r in runs %}<option {{ 'selected' if r.run_id == after }}>{{ r.run_id }}</option>{% endfor %}</select></label>
+  <button>比對</button>
+</form>
+{% if error %}<div class="card error">{{ error }}</div>{% endif %}
+{% if cr %}{% set c = cr.comparison %}
+<div class="card">
+<p><span class="badge {{ c.before.verdict }}">{{ c.before.verdict }}</span> → <span class="badge {{ c.after.verdict }}">{{ c.after.verdict }}</span>
+ 最差 Margin <b>{{ c.before.min_margin_db | db }} dB → {{ c.after.min_margin_db | db }} dB</b>（變化 {{ c.worst_margin_change_db | db }} dB）</p>
+<p>{{ c.summary() }} · 對齊 {{ c.deltas | length }} 點 ·
+<a href="/compare/report.html?before={{ before }}&after={{ after }}">HTML 驗證報告</a> ·
+<a href="/compare/report.pdf?before={{ before }}&after={{ after }}">PDF</a></p>
+</div>
+<div class="card"><div id="cmp"></div></div>
+<script>(function(){const f={{ figure | safe }};Plotly.newPlot('cmp',f.data,f.layout,{responsive:true});})();</script>
+<div class="card"><h2>新增的峰</h2>{% with entries = c.new_peaks %}{% include "_entries.html" %}{% endwith %}
+<h2>消失的峰</h2>{% with entries = c.disappeared_peaks %}{% include "_entries.html" %}{% endwith %}</div>
+{% endif %}
+{% endblock %}

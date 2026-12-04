@@ -1,0 +1,4 @@
+{% if entries %}<table><tr><th class="num">頻率 (MHz)</th><th>Det</th><th>Pol</th><th class="num">Level</th><th class="num">Margin</th></tr>
+{% for e in entries %}<tr><td class="num">{{ e.frequency_hz | mhz }}</td><td>{{ e.point.detector }}</td><td>{{ e.point.polarization or '-' }}</td>
+<td class="num">{{ '%.2f' % e.point.level }}</td><td class="num">{{ e.margin_db | db }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">無</p>{% endif %}

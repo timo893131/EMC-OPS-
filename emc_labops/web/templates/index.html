@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}量測列表{% endblock %}
+{% block body %}
+<h1>量測列表</h1>
+<form class="inline card" method="get">
+  <label>產品<select name="product"><option value="">全部</option>
+    {% for p in products %}<option {{ 'selected' if p == product }}>{{ p }}</option>{% endfor %}</select></label>
+  <label>類型<select name="test_type"><option value="">全部</option>
+    {% for t in ['RE','CE'] %}<option {{ 'selected' if t == test_type }}>{{ t }}</option>{% endfor %}</select></label>
+  <button>篩選</button>
+</form>
+<div class="card">
+<table>
+<tr><th>Run</th><th>產品</th><th>Build</th><th>類型</th><th>標準</th><th>日期</th><th>判定</th><th class="num">最差 Margin</th><th>重工自</th></tr>
+{% for r, verdict, mm in rows %}
+<tr><td><a href="/ui/runs/{{ r.run_id }}">{{ r.run_id }}</a></td><td>{{ r.product }}</td><td>{{ r.build }}</td>
+<td>{{ r.test_type }}</td><td>{{ r.standard }} {{ r.limit_class }}</td><td>{{ r.date }}</td>
+<td><span class="badge {{ verdict }}">{{ verdict }}</span></td><td class="num">{{ mm | db }}</td>
+<td>{% if r.parent_run_id %}<a href="/ui/compare?before={{ r.parent_run_id }}&after={{ r.run_id }}">{{ r.parent_run_id }} → 比對</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="9">尚無資料。到 <a href="/ui/upload">上傳</a> 頁匯入，或以 <code>EMC_LABOPS_SEED_DEMO=true</code> 啟動載入示範資料。</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+:root { --fg:#1d2330; --muted:#5b6475; --line:#d9dde5; --bg:#f6f7f9; --accent:#1f5fbf; }
+* { box-sizing: border-box; }
+body { margin:0; font: 14px/1.45 system-ui, "Noto Sans TC", sans-serif; color: var(--fg); background: var(--bg); }
+header { background:#14213d; color:#fff; padding:10px 20px; display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
+header a { color:#dfe7ff; text-decoration:none; } header a:hover { color:#fff; text-decoration:underline; }
+header .brand { font-weight:700; color:#fff; margin-right:12px; }
+main { max-width:1200px; margin:0 auto; padding:16px 20px 40px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:6px; padding:14px 16px; margin:12px 0; overflow-x:auto; }
+table { border-collapse:collapse; width:100%; }
+th, td { border-bottom:1px solid var(--line); padding:5px 8px; text-align:left; vertical-align:top; }
+th { background:#eef1f6; font-weight:600; } td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+tr.over td { background:#ffe3e3; }
+.badge { display:inline-block; padding:2px 8px; border-radius:3px; font-weight:700; font-size:12px; color:#fff; }
+.PASS { background:#2e7d32; } .MARGINAL { background:#f9a825; color:#222; } .NEEDS_QP { background:#6a1b9a; } .FAIL { background:#c62828; }
+.muted { color:var(--muted); font-size:12px; } .error { background:#fff0f0; border-color:#e0a0a0; }
+form.inline { display:flex; flex-wrap:wrap; gap:8px; align-items:end; }
+label { display:flex; flex-direction:column; font-size:12px; color:var(--muted); gap:2px; }
+input, select, textarea, button { font:inherit; padding:5px 7px; border:1px solid var(--line); border-radius:4px; }
+button, .btn { background:var(--accent); color:#fff; border:none; cursor:pointer; padding:6px 12px; border-radius:4px; text-decoration:none; display:inline-block; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px 16px; }
+.mono { font-family: ui-monospace, monospace; font-size:12px; word-break:break-all; }
+.hint { font-size:12px; color:#6a1b9a; }
+@media (max-width:600px){ main{ padding:10px; } }
+.answer { white-space: pre-wrap; line-height: 1.6; }

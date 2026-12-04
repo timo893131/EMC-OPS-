@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EMC report AUR-DVT-RE</title>
+<style>
+  @page { size: A4; margin: 14mm 12mm; @bottom-right { content: "page " counter(page) " / " counter(pages); font-size: 8pt; } }
+  body { font-family: "DejaVu Sans", "Noto Sans CJK TC", "WenQuanYi Zen Hei", sans-serif; font-size: 9.5pt; color: #222; }
+  h1 { font-size: 15pt; margin: 0 0 4px; } h2 { font-size: 11.5pt; margin: 14px 0 4px; border-bottom: 1px solid #ccc; }
+  table { border-collapse: collapse; width: 100%; margin: 4px 0; }
+  th, td { border: 1px solid #ccc; padding: 2px 5px; text-align: left; }
+  th { background: #f2f2f2; } td.num { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+  tr.over td { background: #ffd7d7; }
+  .verdict { display: inline-block; padding: 3px 10px; font-weight: bold; border-radius: 3px; color: #fff; }
+  .PASS { background: #2e7d32; } .MARGINAL { background: #f9a825; color: #222; }
+  .NEEDS_QP { background: #6a1b9a; } .FAIL { background: #c62828; }
+  .meta td:first-child { width: 28%; color: #555; }
+  .note { font-size: 8pt; color: #555; } svg { width: 100%; height: auto; }
+  .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 8pt; word-break: break-all; }
+</style>
+</head>
+<body>
+
+<h1>EMC emission report — AUR-DVT-RE</h1>
+<p><span class="verdict NEEDS_QP">NEEDS_QP</span>
+ &nbsp;worst margin <b>-0.67 dB</b>, guard band 3 dB,
+ 0 final reading(s) over limit,
+ 1 PK peak(s) needing QP/AV re-measurement.</p>
+<h2>Run</h2>
+<table class="meta">
+  <tr><td>Product / build</td><td>Aurora-S1 Mini PC / DVT</td></tr>
+  <tr><td>Test</td><td>RE @ 3.0 m</td></tr>
+  <tr><td>Standard</td><td>CISPR 32 Class B</td></tr>
+  <tr><td>Date</td><td>2026-10-20</td></tr>
+  
+  <tr><td>Notes</td><td>[SYNTHETIC DEMO DATA] Synthetic DVT RE scan (prescan only; QP/AV final measurements pending)</td></tr>
+</table>
+<h2>Spectrum</h2>
+<!-- chart -->
+<h2>Worst 10 points</h2>
+<table>
+  <tr><th>#</th><th>Freq (MHz)</th><th>Det</th><th>Pol</th><th>Level</th><th>Limit</th><th>Margin (dB)</th><th>Note</th></tr>
+  
+  <tr class="over">
+    <td class="num">1</td><td class="num">47.9450</td>
+    <td>PK</td><td>H</td>
+    <td class="num">40.67</td><td class="num">QP 40.00</td>
+    <td class="num">-0.67</td>
+    <td>PK over QP limit — QP re-measurement needed</td>
+  </tr>
+  
+  <tr class="">
+    <td class="num">2</td><td class="num">1200.0000</td>
+    <td>PK</td><td>H</td>
+    <td class="num">43.92</td><td class="num">AV 50.00</td>
+    <td class="num">+6.08</td>
+    <td>PK vs AV limit (no AV reading)</td>
+  </tr>
+  
+  <tr class="">
+    <td class="num">3</td><td class="num">4105.0000</td>
+    <td>PK</td><td>V</td>
+    <td class="num">47.78</td><td class="num">AV 54.00</td>
+    <td class="num">+6.22</td>
+    <td>PK vs AV limit (no AV reading)</td>
+  </tr>
+  
+  <tr class="">
+    <td class="num">4</td><td class="num">99.8400</td>
+    <td>PK</td><td>H</td>
+    <td class="num">33.49</td><td class="num">QP 40.00</td>
+    <td class="num">+6.51</td>
+    <td>PK vs QP limit (no QP reading)</td>
+  </tr>
+  
+  <tr class="">
+    <td class="num">5</td><td class="num">2400.0000</td>
+    <td>PK</td><td>H</td>
+    <td class="num">43.13</td><td class="num">AV 50.00</td>
+    <td class="num">+6.87</td>
+    <td>PK vs AV limit (no AV reading)</td>
+  </tr>
+  
+  <tr class="">
+    <td class="num">6</td><td class="num">95.9600</td>
+    <td>PK</td><td>H</td>
+    <td class="num">32.53</td><td class="num">QP 40.00</td>
+    <td class="num">+7.47</td>
+    <td>PK vs QP limit (no QP reading)</td>
+  </tr>
+  
+  <tr class="">
+    <td class="num">7</td><td class="num">143.9750</td>
+    <td>PK</td><td>H</td>
+    <td class="num">32.42</td><td class="num">QP 40.00</td>
+    <td class="num">+7.58</td>
+    <td>PK vs QP limit (no QP reading)</td>
+  </tr>
+  
+  <tr class="">
+    <td class="num">8</td><td class="num">1645.0000</td>
+    <td>PK</td><td>V</td>
+    <td class="num">40.96</td><td class="num">AV 50.00</td>
+    <td class="num">+9.04</td>
+    <td>PK vs AV limit (no AV reading)</td>
+  </tr>
+  
+  <tr class="">
+    <td class="num">9</td><td class="num">2835.0000</td>
+    <td>PK</td><td>H</td>
+    <td class="num">40.87</td><td class="num">AV 50.00</td>
+    <td class="num">+9.13</td>
+    <td>PK vs AV limit (no AV reading)</td>
+  </tr>
+  
+  <tr class="">
+    <td class="num">10</td><td class="num">1890.0000</td>
+    <td>PK</td><td>V</td>
+    <td class="num">40.85</td><td class="num">AV 50.00</td>
+    <td class="num">+9.15</td>
+    <td>PK vs AV limit (no AV reading)</td>
+  </tr>
+  
+</table>
+<h2>Limit table</h2>
+<table class="meta">
+  <tr><td>Table</td><td>CISPR 32 Class B RE 3 m (cispr32_classB_re_3m)</td></tr>
+  <tr><td>Source</td><td>CISPR 32 Class B radiated limits (3 m); secondary public summaries</td></tr>
+  <tr><td>Notice</td><td>需以正式標準核對 - reference values only, verify against the official standard</td></tr>
+</table>
+
+<h2>Traceability</h2>
+<table class="meta">
+  
+  <tr><td>Source file</td><td>AUR-DVT-RE.csv (standard_csv, 10002 points)</td></tr>
+  <tr><td>SHA-256</td><td class="mono">c0c37cdda63f1eda00051b6655458c126de13971ad0c9ad82a546023b6af6eff</td></tr>
+  <tr><td>Imported</td><td>2026-12-01 12:00:00+00:00 with EMC LabOps 0.1.0</td></tr>
+
+  <tr><td>Generated</td><td>2026-12-01 12:00:00 UTC</td></tr>
+  <tr><td>Tool</td><td>EMC LabOps 0.1.0</td></tr>
+</table>
+<p class="note">Limit values are reference data and must be verified against the official standard (需以正式標準核對).
+Harmonic source hints, where shown, are candidates only (推測).</p>
+</body>
+</html>

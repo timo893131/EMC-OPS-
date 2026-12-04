@@ -1,0 +1,30 @@
+# EMC LabOps configuration. Every scalar can be overridden by EMC_LABOPS_* env vars.
+guard_band_db: 3
+limits_dir: limits
+database_url: sqlite:///data/emc_labops.db
+# Optional LLM answers: also needs ANTHROPIC_API_KEY in the environment (never in this file).
+llm_enabled: false
+# RAG: notes/documents to index, local embedding model (absent -> BM25-only mode),
+# refusal thresholds (IDF-weighted query-term coverage, or cosine similarity).
+knowledge_dir: knowledge
+embedding_model_dir: models/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q
+rag_min_coverage: 0.5
+rag_min_cosine: 0.55
+top_n: 10
+# worst-N list: suppress points closer than max(min_spacing_hz, min_spacing_rel * f)
+peak_min_spacing_hz: 0
+peak_min_spacing_rel: 0.005
+max_upload_mb: 20
+harmonic_max_order: 200
+# Known clocks on the (fictional) demo boards. ssc_ppm = spread-spectrum width;
+# test_types limits a clock to RE and/or CE hints (default both).
+clocks:
+  - {name: "CPU BCLK", f0_hz: 100000000, ssc_ppm: 5000}
+  - {name: "Ethernet PHY", f0_hz: 25000000, ssc_ppm: 0}
+  - {name: "USB2 PLL ref", f0_hz: 48000000, ssc_ppm: 0}
+  - {name: "PCIe REFCLK", f0_hz: 100000000, ssc_ppm: 0}
+  - {name: "Audio codec MCLK", f0_hz: 24576000, ssc_ppm: 0}
+  - {name: "DDR4 clock", f0_hz: 1200000000, ssc_ppm: 0}
+  - {name: "eMMC/SD clock", f0_hz: 200000000, ssc_ppm: 0}
+  - {name: "DC-DC VCORE switching", f0_hz: 400000, ssc_ppm: 0, test_types: [CE]}
+  - {name: "PSU PFC switching", f0_hz: 65000, ssc_ppm: 0, test_types: [CE]}

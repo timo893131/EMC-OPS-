@@ -1,0 +1,114 @@
+"""Grounded answers: every answer carries citations, or it is a refusal."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+from emc_labops.rag.index import Chunk, KnowledgeIndex
+from emc_labops.rag.llm import LLM
+from emc_labops.rag.retrieve import Hit, tokenize
+
+REFUSAL = "資料庫中找不到依據"
+
+SYSTEM_PROMPT = (
+    "You answer EMC debugging questions for a test lab using ONLY the numbered excerpts "
+    "provided. Answer in Traditional Chinese (keep technical terms in English where usual). "
+    "Cite every claim with the excerpt number in square brackets, e.g. [1]. If the excerpts "
+    f"do not contain the answer, reply exactly: {REFUSAL}"
+)
+
+
+@dataclass(frozen=True)
+class Citation:
+    n: int
+    source: str
+    kind: str
+    title: str
+    section: str
+    snippet: str
+    coverage: float
+    cosine: float | None
+
+
+@dataclass(frozen=True)
+class Answer:
+    question: str
+    answer: str
+    refused: bool
+    citations: list[Citation] = field(default_factory=list)
+    mode: str = "bm25"
+    generator: str = "extractive"
+
+
+@dataclass(frozen=True)
+class Thresholds:
+    min_coverage: float = 0.5
+    min_cosine: float = 0.55
+
+
+def grounded(hit: Hit, th: Thresholds) -> bool:
+    if hit.coverage >= th.min_coverage:
+        return True
+    return hit.cosine is not None and hit.cosine >= th.min_cosine
+
+
+_SENT = re.compile(r"(?<=[。！？；])\s*|(?<=[.!?;])\s+|\n+")
+
+
+def snippet(chunk: Chunk, question: str, max_chars: int = 220) -> str:
+    """The sentences of ``chunk`` that share the most terms with the question."""
+    q = set(tokenize(question))
+    sents = [s.strip(" -\t") for s in _SENT.split(chunk.text) if s and s.strip(" -\t")]
+    if not sents:
+        return ""
+    ranked = sorted(range(len(sents)), key=lambda i: (-len(q & set(tokenize(sents[i]))), i))
+    picked: list[int] = []
+    size = 0
+    for i in ranked:
+        if picked and size + len(sents[i]) > max_chars:
+            break
+        picked.append(i)
+        size += len(sents[i])
+    text = " ".join(sents[i] for i in sorted(picked))
+    return text if len(text) <= max_chars else text[: max_chars - 1] + "…"
+
+
+def answer_question(
+    index: KnowledgeIndex,
+    question: str,
+    *,
+    top_k: int = 3,
+    thresholds: Thresholds | None = None,
+    llm: LLM | None = None,
+) -> Answer:
+    th = thresholds or Thresholds()
+    hits = [h for h in index.search(question, top_k=top_k) if grounded(h, th)]
+    if not hits:
+        return Answer(question, REFUSAL, True, [], index.mode)
+
+    cites = []
+    for n, h in enumerate(hits, start=1):
+        c = index.chunks[h.index]
+        cites.append(
+            Citation(
+                n, c.source, c.kind, c.title, c.section, snippet(c, question), h.coverage, h.cosine
+            )
+        )
+
+    if llm is not None:
+        context = "\n\n".join(
+            f"[{c.n}] ({c.source}{' § ' + c.section if c.section else ''}) {c.title}\n"
+            f"{index.chunks[h.index].text}"
+            for c, h in zip(cites, hits, strict=True)
+        )
+        text = llm.generate(SYSTEM_PROMPT, f"Excerpts:\n{context}\n\nQuestion: {question}")
+        if text and text.strip() == REFUSAL:
+            return Answer(question, REFUSAL, True, [], index.mode, llm.name)
+        # Enforce "always cite": an answer without a valid [n] marker is discarded.
+        if text and any(f"[{c.n}]" in text for c in cites):
+            return Answer(question, text, False, cites, index.mode, llm.name)
+
+    lines = ["以下為資料庫中最相關的片段（擷取式回答，未經 LLM 改寫）："]
+    lines += [f"[{c.n}] {c.title}：{c.snippet}" for c in cites]
+    return Answer(question, "\n".join(lines), False, cites, index.mode, "extractive")
