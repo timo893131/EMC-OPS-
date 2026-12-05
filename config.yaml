@@ -12,6 +12,8 @@ rag_min_coverage: 0.5
 rag_min_cosine: 0.55
 # hybrid only: secondary citations within this cosine of the best hit (tuned on dev split)
 rag_max_cosine_gap: 0.1
+# hybrid only: secondary citations must also cover this share of the question's terms (tuned on dev)
+rag_min_secondary_coverage: 0.3
 top_n: 10
 # worst-N list: suppress points closer than max(min_spacing_hz, min_spacing_rel * f)
 peak_min_spacing_hz: 0

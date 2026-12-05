@@ -32,6 +32,7 @@ class Settings(BaseModel):
     rag_min_coverage: float = 0.5
     rag_min_cosine: float = 0.55
     rag_max_cosine_gap: float | None = 0.1
+    rag_min_secondary_coverage: float | None = 0.3
 
 
 _ENV = {

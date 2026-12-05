@@ -38,6 +38,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--max-cosine-gap", type=float, help="override rag_max_cosine_gap (tuning on dev)"
     )
+    ap.add_argument(
+        "--min-secondary-coverage",
+        type=float,
+        help="override rag_min_secondary_coverage (tuning on dev); negative disables it",
+    )
     args = ap.parse_args(argv)
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -56,6 +61,15 @@ def main(argv: list[str] | None = None) -> int:
                 **(
                     {"rag_max_cosine_gap": args.max_cosine_gap}
                     if args.max_cosine_gap is not None
+                    else {}
+                ),
+                **(
+                    {
+                        "rag_min_secondary_coverage": (
+                            None if args.min_secondary_coverage < 0 else args.min_secondary_coverage
+                        )
+                    }
+                    if args.min_secondary_coverage is not None
                     else {}
                 ),
             }

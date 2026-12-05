@@ -107,6 +107,7 @@ def run(ops: LabOps, questions: list[Question], k: int = 3) -> EvalReport:
             "min_coverage": th.min_coverage,
             "min_cosine": th.min_cosine,
             "max_cosine_gap": th.max_cosine_gap,
+            "min_secondary_coverage": th.min_secondary_coverage,
         },
     }
     return EvalReport(metrics, rows)

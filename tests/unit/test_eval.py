@@ -25,6 +25,7 @@ def test_eval_metrics_on_repo_question_set(ops, root: Path) -> None:  # type: ig
     assert set(by) == {"dev", "test", "test2", "test3"}
     assert sum(v["n_questions"] for v in by.values()) == m["n_questions"]
     assert m["thresholds"]["max_cosine_gap"] == ops.settings.rag_max_cosine_gap
+    assert m["thresholds"]["min_secondary_coverage"] == ops.settings.rag_min_secondary_coverage
     json.dumps(report.questions, ensure_ascii=False)  # serialisable
 
 
