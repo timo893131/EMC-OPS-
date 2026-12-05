@@ -398,3 +398,101 @@
   split: test3
   question: 輻射耐受（radiated immunity）測試的場強要設幾 V/m？
   should_refuse: true
+
+# ---- held-out test4 split (written 2026-12-05 before the fusion change) ----
+- id: e01
+  split: test4
+  question: 為什麼 duty cycle 偏離 50% 時偶次諧波會變明顯？
+  expected_sources: [notes/clock-harmonics.md]
+- id: e02
+  split: test4
+  question: 諧波推測時，次數 n 越小代表什麼？
+  expected_sources: [notes/clock-harmonics.md]
+- id: e03
+  split: test4
+  question: 用電流探棒量纜線共模電流有什麼用？
+  expected_sources: [notes/common-mode-cable.md]
+- id: e04
+  split: test4
+  question: LISN 要搭配什麼才能分辨差模和共模雜訊？
+  expected_sources: [notes/dcdc-switching-noise.md]
+- id: e05
+  split: test4
+  question: CE 限值在 0.15 到 0.5 MHz 之間是怎麼內插的？
+  expected_sources: [notes/dcdc-switching-noise.md]
+- id: e06
+  split: test4
+  question: 什麼情況下判定會是 NEEDS_QP？
+  expected_sources: [notes/measurement-practice.md, notes/spread-spectrum.md]
+- id: e07
+  split: test4
+  question: 1 GHz 以上的最終量測要看哪種偵測器的讀值？
+  expected_sources: [notes/measurement-practice.md]
+- id: e08
+  split: test4
+  question: 前後比對為什麼要在同一個測試場地、同樣的纜線擺放下進行？
+  expected_sources: [notes/rework-verification.md]
+- id: e09
+  split: test4
+  question: 改善量比量測重複性還小的時候該怎麼辦？
+  expected_sources: [notes/rework-verification.md]
+- id: e10
+  split: test4
+  question: 板上屏蔽罩的接地點不夠密會發生什麼事？
+  expected_sources: [notes/shielding-grounding.md]
+- id: e11
+  split: test4
+  question: 用銅箔暫時封住機殼縫隙的目的是什麼？
+  expected_sources: [notes/shielding-grounding.md]
+- id: e12
+  split: test4
+  question: 對展頻時脈做諧波推測時，頻率容差要怎麼調整？
+  expected_sources: [notes/spread-spectrum.md]
+- id: e13
+  split: test4
+  question: 開啟展頻對 PCIe 和 USB 介面有什麼影響？
+  expected_sources: [notes/spread-spectrum.md]
+- id: e14
+  split: test4
+  question: Which case used a 2.2 ohm plus 1 nF snubber?
+  expected_sources: [CASE-003]
+- id: e15
+  split: test4
+  question: What fixed the 125 and 175 MHz peaks from the LAN PHY?
+  expected_sources: [CASE-005]
+- id: e16
+  split: test4
+  question: 散熱片四角用彈片接地後改善了幾 dB？
+  expected_sources: [CASE-011]
+- id: e17
+  split: test4
+  question: How much did honeycomb ventilation holes and a memory shield can improve emissions?
+  expected_sources: [CASE-012]
+- id: e18
+  split: test4
+  question: Which case needed no hardware change because the QP reading passed?
+  expected_sources: [CASE-010]
+- id: e19
+  split: test4
+  question: USB3 receptacle 改成 360 度外殼接地加 EMI 彈片的案例
+  expected_sources: [CASE-004, notes/common-mode-cable.md]
+- id: e20
+  split: test4
+  question: How was the 48 MHz oscillator output filtered?
+  expected_sources: [CASE-001]
+- id: e21
+  split: test4
+  question: CISPR 25 車用傳導發射的限值是多少？
+  should_refuse: true
+- id: e22
+  split: test4
+  question: How do I design a PCB stack-up for 10 Gb/s SerDes impedance control?
+  should_refuse: true
+- id: e23
+  split: test4
+  question: 電波暗室的 NSA 驗證要怎麼做？
+  should_refuse: true
+- id: e24
+  split: test4
+  question: What is the conducted immunity test level in IEC 61000-4-6?
+  should_refuse: true
