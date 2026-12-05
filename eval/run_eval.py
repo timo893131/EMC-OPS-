@@ -32,7 +32,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--demo-dir", type=Path, default=ROOT / "data" / "demo")
     ap.add_argument("--k", type=int, default=3)
     ap.add_argument("--suffix", default="", help="appended to the date in the file name")
-    ap.add_argument("--split", choices=["dev", "test", "test2"], help="evaluate one split only")
+    ap.add_argument(
+        "--split", choices=["dev", "test", "test2", "test3"], help="evaluate one split only"
+    )
     ap.add_argument(
         "--max-cosine-gap", type=float, help="override rag_max_cosine_gap (tuning on dev)"
     )
