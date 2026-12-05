@@ -32,6 +32,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--demo-dir", type=Path, default=ROOT / "data" / "demo")
     ap.add_argument("--k", type=int, default=3)
     ap.add_argument("--suffix", default="", help="appended to the date in the file name")
+    ap.add_argument("--split", choices=["dev", "test", "test2"], help="evaluate one split only")
+    ap.add_argument(
+        "--max-cosine-gap", type=float, help="override rag_max_cosine_gap (tuning on dev)"
+    )
     args = ap.parse_args(argv)
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -47,11 +51,19 @@ def main(argv: list[str] | None = None) -> int:
                 "limits_dir": ROOT / "limits",
                 "knowledge_dir": ROOT / "knowledge",
                 "embedding_model_dir": model_dir,
+                **(
+                    {"rag_max_cosine_gap": args.max_cosine_gap}
+                    if args.max_cosine_gap is not None
+                    else {}
+                ),
             }
         )
         ops = LabOps(settings)
         ops.init(args.demo_dir)
-        report = run(ops, load_questions(args.questions), k=args.k)
+        questions = load_questions(args.questions)
+        if args.split:
+            questions = [q for q in questions if q.split == args.split]
+        report = run(ops, questions, k=args.k)
         ops.db.engine.dispose()
 
     today = dt.date.today().isoformat()
@@ -61,8 +73,11 @@ def main(argv: list[str] | None = None) -> int:
     path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     m = report.metrics
     print(f"retrieval mode: {m['retrieval_mode']}  answers: {m['answer_generator']}")
-    for key in (f"hit_at_{args.k}", "citation_accuracy", "refusal_rate", "false_refusal_rate"):
-        print(f"{key:>20}: {m[key]}")
+    keys = (f"hit_at_{args.k}", "citation_accuracy", "refusal_rate", "false_refusal_rate")
+    print(f"{'':>20}  {'all':>6}  " + "  ".join(f"{s:>6}" for s in m["by_split"]))
+    for key in keys:
+        cols = [m[key]] + [v[key] for v in m["by_split"].values()]
+        print(f"{key:>20}: " + "  ".join(f"{'-' if c is None else c:>6}" for c in cols))
     print(f"wrote {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}")
     return 0
 

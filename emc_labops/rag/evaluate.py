@@ -7,13 +7,17 @@ Metric definitions (also in docs/decisions.md):
   share of cited sources that are expected sources.
 - refusal_rate: should-refuse questions that were refused (higher is better).
 - false_refusal_rate: answerable questions that were refused (lower is better).
+
+Questions carry a split: ``dev`` (seen while building; thresholds may be tuned on
+it), ``test`` and ``test2`` (held out, report only; test2 targets cross-lingual
+retrieval). Metrics are given overall and per split.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, Field
@@ -26,6 +30,7 @@ class Question(BaseModel):
     question: str
     expected_sources: list[str] = Field(default_factory=list)
     should_refuse: bool = False
+    split: Literal["dev", "test", "test2"] = "dev"
 
 
 def load_questions(path: Path) -> list[Question]:
@@ -47,54 +52,61 @@ def _ratio(num: float, den: int) -> float | None:
     return round(num / den, 4) if den else None
 
 
+def _metrics(rows: list[dict[str, Any]], k: int) -> dict[str, Any]:
+    ans = [r for r in rows if not r["should_refuse"]]
+    ref = [r for r in rows if r["should_refuse"]]
+    answered = [r for r in ans if not r["refused"]]
+    return {
+        f"hit_at_{k}": _ratio(sum(r["hit"] for r in ans), len(ans)),
+        "citation_accuracy": _ratio(sum(r["citation_precision"] for r in answered), len(answered)),
+        "refusal_rate": _ratio(sum(r["refused"] for r in ref), len(ref)),
+        "false_refusal_rate": _ratio(len(ans) - len(answered), len(ans)),
+        "n_questions": len(rows),
+        "n_answerable": len(ans),
+        "n_should_refuse": len(ref),
+    }
+
+
 def run(ops: LabOps, questions: list[Question], k: int = 3) -> EvalReport:
     idx = ops.index()
     rows = []
-    hits = cite_sum = answered = refused_ok = false_refusals = 0
     for q in questions:
         retrieved = [idx.chunks[h.index].source for h in idx.search(q.question, top_k=k)]
         ans = ops.ask(q.question, top_k=k)
         cited = [c.source for c in ans.citations]
         row: dict[str, Any] = {
             "id": q.id,
+            "split": q.split,
             "question": q.question,
             "should_refuse": q.should_refuse,
             "refused": ans.refused,
             "retrieved": retrieved,
             "cited": cited,
         }
-        if q.should_refuse:
-            refused_ok += ans.refused
-        else:
+        if not q.should_refuse:
             exp = set(q.expected_sources)
             row["expected"] = q.expected_sources
             row["hit"] = bool(exp & set(retrieved))
-            hits += row["hit"]
-            if ans.refused:
-                false_refusals += 1
-            else:
-                answered += 1
+            if not ans.refused:
                 row["citation_precision"] = round(sum(s in exp for s in cited) / len(cited), 4)
-                cite_sum += row["citation_precision"]
         rows.append(row)
 
-    n_ans = sum(not q.should_refuse for q in questions)
-    n_ref = len(questions) - n_ans
+    th = ops.thresholds
     metrics = {
-        f"hit_at_{k}": _ratio(hits, n_ans),
-        "citation_accuracy": _ratio(cite_sum, answered),
-        "refusal_rate": _ratio(refused_ok, n_ref),
-        "false_refusal_rate": _ratio(false_refusals, n_ans),
-        "n_questions": len(questions),
-        "n_answerable": n_ans,
-        "n_should_refuse": n_ref,
+        **_metrics(rows, k),
+        "by_split": {
+            split: _metrics([r for r in rows if r["split"] == split], k)
+            for split in ("dev", "test", "test2")
+            if any(r["split"] == split for r in rows)
+        },
         "retrieval_mode": idx.mode,
         "embedding_model": idx.embedder_name,
         "answer_generator": ops.llm.name if ops.llm else "extractive",
         "chunks": len(idx.chunks),
         "thresholds": {
-            "min_coverage": ops.settings.rag_min_coverage,
-            "min_cosine": ops.settings.rag_min_cosine,
+            "min_coverage": th.min_coverage,
+            "min_cosine": th.min_cosine,
+            "max_cosine_gap": th.max_cosine_gap,
         },
     }
     return EvalReport(metrics, rows)

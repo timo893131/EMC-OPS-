@@ -171,6 +171,7 @@ class CaseIn(BaseModel):
     result_delta_db: float | None = None
     linked_run_ids: list[str] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
+    summary_zh: str = Field(default="", max_length=2000)
 
 
 class CaseOut(CaseIn):
@@ -191,6 +192,7 @@ class CaseOut(CaseIn):
             result_delta_db=None if c.result_delta_db is None else float(c.result_delta_db),
             linked_run_ids=c.linked_run_ids,
             tags=c.tags,
+            summary_zh=c.summary_zh or "",
             created_at=c.created_at,
         )
 

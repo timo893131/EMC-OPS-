@@ -10,6 +10,8 @@ knowledge_dir: knowledge
 embedding_model_dir: models/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q
 rag_min_coverage: 0.5
 rag_min_cosine: 0.55
+# hybrid only: secondary citations within this cosine of the best hit (tuned on dev split)
+rag_max_cosine_gap: 0.1
 top_n: 10
 # worst-N list: suppress points closer than max(min_spacing_hz, min_spacing_rel * f)
 peak_min_spacing_hz: 0

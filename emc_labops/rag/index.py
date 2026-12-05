@@ -115,6 +115,7 @@ def chunks_from_case(c: Case) -> Chunk:
         f"Actions: {c.actions}",
         delta,
         f"Tags: {', '.join(c.tags)}" if c.tags else "",
+        f"摘要：{c.summary_zh}" if c.summary_zh else "",
     ]
     text = "\n".join(line for line in lines if line and not line.endswith(": "))
     return Chunk(c.case_id, "case", c.title, "", text)

@@ -97,6 +97,8 @@ class Case(Base):
     result_delta_db: Mapped[Decimal | None] = mapped_column(Numeric(6, 2))
     linked_run_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
     tags: Mapped[list[str]] = mapped_column(JSON, default=list)
+    # Optional Chinese summary, indexed with the case so Chinese questions find it
+    summary_zh: Mapped[str] = mapped_column(Text, default="", server_default="")
     created_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

@@ -273,7 +273,8 @@ class LabOps:
 
     @property
     def thresholds(self) -> Thresholds:
-        return Thresholds(self.settings.rag_min_coverage, self.settings.rag_min_cosine)
+        st = self.settings
+        return Thresholds(st.rag_min_coverage, st.rag_min_cosine, st.rag_max_cosine_gap)
 
     def embedder(self) -> Embedder | None:
         if not self._embedder_loaded:

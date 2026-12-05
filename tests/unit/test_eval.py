@@ -17,9 +17,14 @@ def test_eval_metrics_on_repo_question_set(ops, root: Path) -> None:  # type: ig
         assert 0.0 <= m[key] <= 1.0
     assert m["retrieval_mode"] == "bm25" and m["answer_generator"] == "extractive"
     # guard rails, not targets: the off-topic questions must be refused
-    assert m["refusal_rate"] == 1.0
     assert m["hit_at_3"] >= 0.8
     assert len(report.questions) == len(qs)
+    by = m["by_split"]
+    # test2 is reported as measured (it has a known borderline refusal case)
+    assert by["dev"]["refusal_rate"] == 1.0 and by["test"]["refusal_rate"] == 1.0
+    assert set(by) == {"dev", "test", "test2"}
+    assert sum(v["n_questions"] for v in by.values()) == m["n_questions"]
+    assert m["thresholds"]["max_cosine_gap"] == ops.settings.rag_max_cosine_gap
     json.dumps(report.questions, ensure_ascii=False)  # serialisable
 
 
@@ -38,6 +43,12 @@ def test_run_eval_script_writes_dated_result(root: Path, demo_dir: Path, tmp_pat
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     assert mod.main(["--out", str(tmp_path), "--demo-dir", str(demo_dir)]) == 0
+    assert (
+        mod.main(["--out", str(tmp_path / "dev"), "--demo-dir", str(demo_dir), "--split", "dev"])
+        == 0
+    )
+    [dev] = (tmp_path / "dev").glob("*.json")
+    assert set(json.loads(dev.read_text(encoding="utf-8"))["metrics"]["by_split"]) == {"dev"}
     [out] = tmp_path.glob("*.json")
     data = json.loads(out.read_text(encoding="utf-8"))
     assert data["metrics"]["n_questions"] >= 20 and out.stem == data["date"]

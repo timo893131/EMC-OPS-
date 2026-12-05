@@ -237,3 +237,34 @@ def test_claude_llm_refusal_and_errors(monkeypatch: pytest.MonkeyPatch) -> None:
     err = anthropic.APIConnectionError(request=httpx.Request("POST", "https://example.invalid"))
     llm, _ = _claude(monkeypatch, err)
     assert llm.generate("s", "p") is None
+
+
+def test_relative_cosine_cutoff_drops_weak_secondary_citations() -> None:
+    from emc_labops.rag.answer import citable
+    from emc_labops.rag.retrieve import Hit
+
+    hits = [Hit(0, 0.03, 0.9, 0.80), Hit(1, 0.02, 0.1, 0.72), Hit(2, 0.01, 0.1, 0.60)]
+    th = Thresholds(min_coverage=0.5, min_cosine=0.55)
+    assert [h.index for h in citable(hits, th)] == [0, 1, 2]  # no gap: all grounded
+    gap = Thresholds(min_coverage=0.5, min_cosine=0.55, max_cosine_gap=0.1)
+    assert [h.index for h in citable(hits, gap)] == [0, 1]
+    # the top-ranked hit is always kept, even if a lower-ranked one has a higher cosine
+    flipped = [Hit(0, 0.03, 0.9, 0.56), Hit(1, 0.02, 0.1, 0.80)]
+    assert [h.index for h in citable(flipped, gap)] == [0, 1]
+    # BM25-only hits (no cosine) are unaffected
+    lex = [Hit(0, 0.03, 0.9, None), Hit(1, 0.02, 0.6, None)]
+    assert citable(lex, gap) == lex
+    assert citable([], gap) == []
+
+
+def test_case_chinese_summary_is_indexed(ops) -> None:  # type: ignore[no-untyped-def]
+    from emc_labops.db import repo
+    from emc_labops.rag.index import chunks_from_case
+
+    with ops.db.session() as s:
+        case = repo.get_case(s, "CASE-011")
+        assert case is not None and case.summary_zh
+        assert "摘要：" in chunks_from_case(case).text
+    # A Chinese question about an English-written case, BM25-only.
+    [(hit, _)] = ops.search_cases("散熱片浮接沒接地造成輻射", top_k=1)
+    assert hit.case_id == "CASE-011"

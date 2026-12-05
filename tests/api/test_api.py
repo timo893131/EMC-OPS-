@@ -196,6 +196,19 @@ def test_cases(client: TestClient) -> None:
         client.post("/cases", json={"title": "x", "symptom": "y", "test_type": "XX"}).status_code
         == 422
     )
+    r = client.post(
+        "/cases",
+        json={
+            "title": "Zh case",
+            "symptom": "qqqpeak",
+            "test_type": "CE",
+            "summary_zh": "測試摘要甲乙",
+        },
+    )
+    assert r.status_code == 201 and r.json()["summary_zh"] == "測試摘要甲乙"
+    assert client.get("/cases/search", params={"q": "測試摘要甲乙"}).json()[0]["case"]["title"] == (
+        "Zh case"
+    )
 
 
 def test_openapi(client: TestClient) -> None:
