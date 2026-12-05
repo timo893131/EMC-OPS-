@@ -291,3 +291,55 @@ def test_notes_have_english_section_summaries() -> None:
     assert chunks and all("\nEN: " in f"\n{c.text}" for c in chunks), [
         c.label for c in chunks if "EN: " not in c.text
     ]
+
+
+class TableEmbedder:
+    """Fixed 2-D vectors per chunk title, so the dense ranking is set by the test."""
+
+    name = "table"
+    VECTORS = {"A": [0.9, 0.436], "B": [1.0, 0.0], "C": [0.95, 0.312], "D": [0.0, 1.0]}
+
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        return [self.VECTORS.get(t.split("\n", 1)[0], [1.0, 0.0]) for t in texts]
+
+
+# A matches every query word but is only 3rd by cosine; B shares one word and is 1st.
+FUSION_CHUNKS = [
+    Chunk("A", "case", "A", "", "ferrite bead added at the oscillator output"),
+    Chunk("B", "case", "B", "", "oscillator jitter budget"),
+    Chunk("C", "case", "C", "", "shield can resonance"),
+    Chunk("D", "case", "D", "", "gasket on the rear panel"),
+]
+
+
+def test_fusion_methods_rank_differently() -> None:
+    from emc_labops.rag.index import Fusion
+
+    q = "ferrite bead oscillator"
+
+    def top(f: Fusion) -> str:
+        idx = KnowledgeIndex(FUSION_CHUNKS, TableEmbedder(), f)
+        return idx.chunks[idx.search(q, top_k=1)[0].index].source
+
+    # plain RRF only sees ranks (A: 1st + 3rd, B: 2nd + 1st), so B wins
+    assert top(Fusion("rrf")) == "B"
+    # weighting the BM25 list, or using score margins, recovers A
+    assert top(Fusion("rrf", lexical_weight=2.0)) == "A"
+    assert top(Fusion("convex", alpha=0.6)) == "A"
+    assert top(Fusion("lexical")) == "A"
+    assert top(Fusion("dense")) == "B"
+    # an all-dense convex mix is just the dense ranking
+    assert top(Fusion("convex", alpha=0.0)) == "B"
+
+
+def test_weighted_rrf() -> None:
+    fused = rrf([[1, 2], [2, 1]], k=60, weights=[2.0, 1.0])
+    assert fused[1] > fused[2]
+    assert rrf([[1, 2], [2, 1]]) == rrf([[1, 2], [2, 1]], weights=[1.0, 1.0])
+
+
+def test_service_uses_configured_fusion(ops) -> None:  # type: ignore[no-untyped-def]
+    f = ops.index().fusion
+    st = ops.settings
+    assert (f.method, f.alpha, f.rrf_k) == (st.rag_fusion, st.rag_fusion_alpha, st.rag_rrf_k)
+    assert st.rag_fusion == "convex"

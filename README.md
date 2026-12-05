@@ -94,13 +94,13 @@ last column.
 | What | Result | Reproduce |
 |---|---|---|
 | Import + analysis of a 10,009-point RE scan, full service path (parse, store in SQLite, evaluate) | **0.73 s** median of 5 on Python 3.13 (core parse 0.05 s + evaluate 0.50 s); **0.88 s** on Python 3.12 from a fresh clone | `make bench` |
-| Tests | **161** passed (unit, API, golden reports, MCP over stdio, eval) | `make test` |
+| Tests | **165** passed (unit, API, golden reports, MCP over stdio, eval) | `make test` |
 | Coverage | **96 %** overall, **99 %** for `emc_labops/core` | `make cov` |
-| RAG Hit@3, **held-out test split** (30 questions) | **0.86** hybrid · **1.00** BM25-only | `make model && make eval` / `make eval-bm25` |
-| RAG citation accuracy, test split | **0.84** hybrid · **0.94** BM25-only | `make eval` / `make eval-bm25` |
+| RAG Hit@3 / MRR, **held-out test split** (30 questions) | **1.00 / 0.93** hybrid · **1.00 / 0.98** BM25-only | `make model && make eval` / `make eval-bm25` |
+| RAG citation accuracy, test split | **0.85** hybrid · **0.94** BM25-only | `make eval` / `make eval-bm25` |
 | Refusal on should-refuse questions, test split | **1.00** (8/8) in both modes | `make eval` |
-| False refusals, test split | **0.14** hybrid (3/22) · **0.18** BM25-only (4/22) | `make eval` / `make eval-bm25` |
-| Held-out **test3** split (24 questions, mostly English questions about the Chinese notes): Hit@3 / citation accuracy / false refusals | **0.90 / 0.85 / 0.20** hybrid · **1.00 / 0.83 / 0.40** BM25-only (before this round: 0.90 / 0.72 / 0.25 · 0.90 / 0.69 / 0.60) | `make eval` / `make eval-bm25` |
+| False refusals, test split | **0.09** hybrid (2/22) · **0.18** BM25-only (4/22) | `make eval` / `make eval-bm25` |
+| Fusion change measured on a fresh held-out split (test4): Hit@3 / MRR / citation accuracy | **0.90 / 0.85 / 0.84 → 1.00 / 1.00 / 0.93** (RRF → convex fusion) | `make ablation` |
 
 Bench machine: 4-vCPU cloud VM (Intel Xeon @ 2.30 GHz), run on 2026-12-04;
 `make bench` prints the CPU and Python version with the timings, so run it on your own
@@ -128,7 +128,7 @@ health check on every push.
   either language find material written in the other.
 * Retrieval: BM25 (CJK character bigrams + latin words) fused with dense vectors (Qdrant in
   embedded mode, local ONNX model `paraphrase-multilingual-MiniLM-L12-v2` via fastembed) by
-  reciprocal rank fusion. The model is downloaded once with `make model`; without it the
+  a convex combination of normalised scores (`rag_fusion`; RRF is available). The model is downloaded once with `make model`; without it the
   system runs **BM25-only** and says so in `/health` and in eval results.
 * Every answer lists its citations (file § section, or case id). If no retrieved chunk passes
   the grounding threshold the answer is **「資料庫中找不到依據」**.
@@ -138,54 +138,55 @@ health check on every push.
 
 ### Evaluation details
 
-`make eval` runs `eval/questions.yaml` against a fresh database seeded with the demo data
-and writes `eval/results/<date>.json`; `make eval-bm25` runs the same set with the
-embedding model disabled. The 96 questions are split in four:
+**Full write-up, with the iteration log, an ablation of ranking methods and an error
+analysis: [`docs/rag-evaluation.md`](docs/rag-evaluation.md).**
 
-* **dev** (22: 17 answerable, 5 to refuse): seen while the retrieval was built; the two
-  tuned parameters (`rag_max_cosine_gap`, `rag_min_secondary_coverage`) were chosen on this
-  split only.
-* **test** (30: 22 answerable, 8 to refuse, incl. EMC-adjacent topics the notes do not
-  cover such as ESD, surge, MIL-STD-461): written and committed before the system was run
-  on them, never used for tuning. **These are the headline numbers.**
-* **test2** (20: 16 answerable, 4 to refuse): Chinese questions about the English-written
-  cases, committed *before* the case summaries and run once after them. It was then used to
-  diagnose the next round, so it is no longer held out.
-* **test3** (24: 20 answerable, 4 to refuse): mostly English questions about the Chinese
-  notes plus reworded Chinese case questions, committed before the second round below and
-  run once before and once after it.
+`make eval` runs the 120 questions in `eval/questions.yaml` against a fresh database seeded
+with the demo data and writes `eval/results/<date>.json`; `make eval-bm25` runs them with
+the embedding model disabled, and `make ablation` compares ranking methods. Questions are
+split into `dev` (22, the only split used for tuning) and four held-out splits, each
+committed to git before the change it measures: `test` (30, the main numbers), `test2`
+(20, Chinese questions about English cases), `test3` (24, English questions about Chinese
+notes) and `test4` (24, written before the fusion change). Refuse-questions are
+EMC-adjacent on purpose (ESD, surge, CISPR 25, MIL-STD-461).
 
-Extractive answers, results in this repository
+Extractive answers, current configuration
 ([hybrid](eval/results/2026-12-05.json), [BM25-only](eval/results/2026-12-05-bm25.json)):
 
-| Metric | Hybrid dev | Hybrid **test** | Hybrid test2 | Hybrid test3 | BM25 dev | BM25 **test** | BM25 test2 | BM25 test3 |
-|---|---|---|---|---|---|---|---|---|
-| Hit@3 (an expected source in the top 3) | 0.94 | **0.86** | 1.00 | 0.90 | 1.00 | **1.00** | 1.00 | 1.00 |
-| Citation accuracy (share of citations that are expected sources) | 0.91 | **0.84** | 0.81 | 0.85 | 0.94 | **0.94** | 0.96 | 0.83 |
-| Refusal rate on should-refuse questions | 1.00 | **1.00** | 0.75 | 0.75 | 1.00 | **1.00** | 0.75 | 1.00 |
-| False refusals on answerable questions | 0.00 | **0.14** | 0.00 | 0.20 | 0.00 | **0.18** | 0.25 | 0.40 |
+| Hybrid | dev | **test** | test2 | test3 | test4 |
+|---|---|---|---|---|---|
+| Hit@3 | 1.00 | **1.00** | 1.00 | 1.00 | 1.00 |
+| MRR | 0.97 | **0.93** | 0.97 | 0.95 | 1.00 |
+| Citation accuracy | 0.97 | **0.85** | 0.91 | 0.92 | 0.93 |
+| Refusal rate (should-refuse) | 1.00 | **1.00** | 0.75 | 0.75 | 1.00 |
+| False refusals (answerable) | 0.00 | **0.09** | 0.00 | 0.15 | 0.00 |
 
-* The relative cutoff (secondary citations must be within 0.10 cosine of the best hit) raised
-  hybrid citation accuracy on dev from 0.72 to 0.93; on the held-out test split it raised it
-  from 0.71 to 0.77, a smaller gain, as expected for a parameter chosen on dev.
-* Cross-lingual fix: cases have an optional Chinese summary (`summary_zh`) that is indexed
-  with the case; the demo cases' summaries are translations of each case. On test2 (written
-  before the fix) Hit@3 went 0.94 → 1.00 hybrid and 0.75 → 1.00 BM25-only; citation accuracy
-  0.54 → 0.67 hybrid and 0.50 → 0.94 BM25-only; false refusals 0.19 → 0.13 hybrid and
-  0.88 → 0.44 BM25-only. Chinese case questions in the test split improved too (numbers above
-  include the fix).
-* Second round (citations and English questions): in hybrid mode a secondary citation must
-  also cover 30 % of the question's terms (`rag_min_secondary_coverage`, chosen on dev: dense
-  similarity alone is high between any two EMC texts), and every note section ends with an
-  `EN:` line translating it. On test3 citation accuracy went 0.72 → 0.85 hybrid and
-  0.69 → 0.83 BM25-only, and false refusals 0.25 → 0.20 and 0.60 → 0.40. Costs: two Chinese
-  questions about Chinese material dropped out of the hybrid top 3 (dev q15, test t03), so
-  hybrid Hit@3 fell 1.00 → 0.94 on dev and 0.91 → 0.86 on test; hybrid test citation accuracy
-  rose 0.80 → 0.84.
-* Remaining weaknesses: reciprocal rank fusion lets a dense match outrank a much better
-  lexical match (dev q15); English questions still get some false refusals (test3 0.20 hybrid,
-  0.40 BM25-only); and one should-refuse question in each of test2 and test3 is answered from
-  a loosely related note.
+| BM25-only | dev | **test** | test2 | test3 | test4 |
+|---|---|---|---|---|---|
+| Hit@3 | 1.00 | **1.00** | 1.00 | 1.00 | 1.00 |
+| MRR | 0.97 | **0.98** | 0.97 | 0.98 | 1.00 |
+| Citation accuracy | 0.94 | **0.94** | 0.96 | 0.83 | 0.93 |
+| Refusal rate (should-refuse) | 1.00 | **1.00** | 0.75 | 1.00 | 1.00 |
+| False refusals (answerable) | 0.00 | **0.18** | 0.25 | 0.40 | 0.05 |
+
+How it got here, each round measured on a split written before it:
+
+| Round | Change | Held-out effect (hybrid) |
+|---|---|---|
+| 1 | Secondary citations within 0.10 cosine of the best hit | test citation accuracy 0.71 → 0.77 |
+| 2 | Chinese `summary_zh` on cases | test2 citation accuracy 0.54 → 0.67, Hit@3 0.94 → 1.00 |
+| 3 | `EN:` line per note section; secondary citations need 30 % term coverage | test3 citation accuracy 0.72 → 0.85, false refusals 0.25 → 0.20 |
+| 4 | Convex score fusion instead of reciprocal rank fusion | test4 MRR 0.85 → 1.00, citation accuracy 0.84 → 0.93 |
+
+The ablation finds that, on this corpus, the embedding model helps mostly with
+*grounding* rather than ranking. With it, cross-lingual questions are answered instead of
+refused: test3 false refusals are 0.15 vs 0.40 without it. Ranking by BM25 alone is about
+as good as the fused ranking, and plain RRF is worse than either.
+
+Remaining errors (details in the write-up):
+* a related note cited next to the right case (10 of 120);
+* paraphrased or exact-value questions refused (5);
+* two EMC-adjacent questions answered from a loosely related note (c17, d22).
 
 The set is small and written by the author, so treat the numbers as a regression check,
 not a benchmark.

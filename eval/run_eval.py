@@ -17,6 +17,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
@@ -45,7 +47,19 @@ def main(argv: list[str] | None = None) -> int:
         type=float,
         help="override rag_min_secondary_coverage (tuning on dev); negative disables it",
     )
+    ap.add_argument(
+        "--set",
+        dest="overrides",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help="override a setting, e.g. --set rag_fusion=convex (repeatable)",
+    )
     args = ap.parse_args(argv)
+    overrides = {}
+    for item in args.overrides:
+        key, _, value = item.partition("=")
+        overrides[key.strip()] = yaml.safe_load(value)
 
     with tempfile.TemporaryDirectory() as tmp:
         base = load_settings(ROOT / "config.yaml")
@@ -60,6 +74,7 @@ def main(argv: list[str] | None = None) -> int:
                 "limits_dir": ROOT / "limits",
                 "knowledge_dir": ROOT / "knowledge",
                 "embedding_model_dir": model_dir,
+                **overrides,
                 **(
                     {"rag_max_cosine_gap": args.max_cosine_gap}
                     if args.max_cosine_gap is not None
@@ -91,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
     path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     m = report.metrics
     print(f"retrieval mode: {m['retrieval_mode']}  answers: {m['answer_generator']}")
-    keys = (f"hit_at_{args.k}", "citation_accuracy", "refusal_rate", "false_refusal_rate")
+    keys = (f"hit_at_{args.k}", "mrr", "citation_accuracy", "refusal_rate", "false_refusal_rate")
     print(f"{'':>20}  {'all':>6}  " + "  ".join(f"{s:>6}" for s in m["by_split"]))
     for key in keys:
         cols = [m[key]] + [v[key] for v in m["by_split"].values()]

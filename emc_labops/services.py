@@ -29,7 +29,7 @@ from emc_labops.db.models import Case, Run
 from emc_labops.db.session import Database, upgrade
 from emc_labops.importers import import_bytes
 from emc_labops.rag import Answer, KnowledgeIndex, Thresholds, answer_question
-from emc_labops.rag.index import chunks_from_case, load_documents
+from emc_labops.rag.index import Fusion, chunks_from_case, load_documents
 from emc_labops.rag.llm import LLM, get_llm
 from emc_labops.rag.retrieve import Embedder, load_embedder
 
@@ -293,7 +293,11 @@ class LabOps:
             if self._index is None:
                 chunks = load_documents(self.settings.knowledge_dir)
                 chunks += [chunks_from_case(c) for c in self.list_cases()]
-                self._index = KnowledgeIndex(chunks, self.embedder())
+                st = self.settings
+                fusion = Fusion(
+                    st.rag_fusion, st.rag_rrf_k, st.rag_rrf_lexical_weight, st.rag_fusion_alpha
+                )
+                self._index = KnowledgeIndex(chunks, self.embedder(), fusion)
                 log.info(
                     "knowledge index built",
                     extra={"chunks": len(chunks), "mode": self._index.mode},

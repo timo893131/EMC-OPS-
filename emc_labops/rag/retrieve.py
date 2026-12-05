@@ -248,10 +248,13 @@ class Hit:
     cosine: float | None  # dense similarity, None in BM25-only mode
 
 
-def rrf(rankings: Sequence[Sequence[int]], k: int = 60) -> dict[int, float]:
-    """Reciprocal rank fusion: sum of 1 / (k + rank) over the ranked lists."""
+def rrf(
+    rankings: Sequence[Sequence[int]], k: int = 60, weights: Sequence[float] | None = None
+) -> dict[int, float]:
+    """Reciprocal rank fusion: sum of weight / (k + rank) over the ranked lists."""
     fused: dict[int, float] = {}
-    for ranking in rankings:
+    for n, ranking in enumerate(rankings):
+        w = 1.0 if weights is None else weights[n]
         for rank, i in enumerate(ranking, start=1):
-            fused[i] = fused.get(i, 0.0) + 1.0 / (k + rank)
+            fused[i] = fused.get(i, 0.0) + w / (k + rank)
     return fused

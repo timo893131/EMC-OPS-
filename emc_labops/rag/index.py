@@ -15,6 +15,28 @@ from emc_labops.rag.retrieve import BM25, Embedder, Hit, VectorStore, rrf
 log = logging.getLogger("emc_labops")
 
 Kind = Literal["note", "case"]
+FusionMethod = Literal["rrf", "convex", "lexical", "dense"]
+
+
+@dataclass(frozen=True)
+class Fusion:
+    """How the BM25 and dense rankings are combined (hybrid mode only).
+
+    * ``rrf``: weighted reciprocal rank fusion, ``lexical_weight / (k + rank_bm25) +
+      1 / (k + rank_dense)``; only ranks count, not how far apart the scores are.
+    * ``convex``: ``alpha * bm25 / max(bm25) + (1 - alpha) * min-max(cosine)``; uses the
+      score margins, so a clearly better lexical match is not overruled by a slightly
+      higher cosine.
+    * ``lexical`` / ``dense``: one ranking only (ablations); cosines are still computed for
+      the grounding check.
+    """
+
+    method: FusionMethod = "rrf"
+    rrf_k: int = 60
+    lexical_weight: float = 1.0
+    alpha: float = 0.5
+
+
 DOC_SUFFIXES = {".md", ".markdown", ".txt", ".pdf"}
 
 
@@ -124,8 +146,14 @@ def chunks_from_case(c: Case) -> Chunk:
 class KnowledgeIndex:
     """BM25 over all chunks, plus a Qdrant vector index when an embedder is given."""
 
-    def __init__(self, chunks: Sequence[Chunk], embedder: Embedder | None = None):
+    def __init__(
+        self,
+        chunks: Sequence[Chunk],
+        embedder: Embedder | None = None,
+        fusion: Fusion | None = None,
+    ):
         self.chunks = list(chunks)
+        self.fusion = fusion or Fusion()
         texts = [f"{c.title}\n{c.section}\n{c.text}" for c in self.chunks]
         self.bm25 = BM25(texts)
         self.vectors = VectorStore(embedder, texts) if embedder is not None else None
@@ -151,9 +179,26 @@ class KnowledgeIndex:
             cos = dict(dense)
             rankings.append([i for i, _ in dense[:depth]])
 
-        fused = rrf(rankings)
+        fused = self._fuse(lex, cos, rankings) if self.vectors is not None else rrf(rankings)
         order = sorted(fused, key=lambda i: (-fused[i], i))[:top_k]
         return [
             Hit(i, fused[i], self.bm25.coverage(query, i), cos.get(i) if self.vectors else None)
             for i in order
         ]
+
+    def _fuse(
+        self, lex: list[float], cos: dict[int, float], rankings: list[list[int]]
+    ) -> dict[int, float]:
+        f = self.fusion
+        if f.method == "rrf":
+            return rrf(rankings, k=f.rrf_k, weights=[f.lexical_weight, 1.0])
+        if f.method == "lexical":
+            return {i: lex[i] for i in rankings[0]}
+        if f.method == "dense":
+            return {i: cos[i] for i in rankings[1]}
+        # convex combination of normalised scores over the candidate pool
+        pool = set(rankings[0]) | set(rankings[1])
+        top_lex = max((lex[i] for i in pool), default=0.0) or 1.0
+        lo, hi = min(cos[i] for i in pool), max(cos[i] for i in pool)
+        span = (hi - lo) or 1.0
+        return {i: f.alpha * lex[i] / top_lex + (1 - f.alpha) * (cos[i] - lo) / span for i in pool}
