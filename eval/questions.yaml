@@ -300,3 +300,101 @@
   split: test2
   question: What are the CE marking documentation requirements for the EU?
   should_refuse: true
+
+# ---- held-out test3 split (written 2026-12-05 before the citation/refusal changes) ----
+- id: d01
+  split: test3
+  question: How can a near-field probe help locate the clock behind a narrow radiated peak?
+  expected_sources: [notes/clock-harmonics.md]
+- id: d02
+  split: test3
+  question: What series damping resistor value is typical at a clock source?
+  expected_sources: [notes/clock-harmonics.md]
+- id: d03
+  split: test3
+  question: Why are radiated peaks between 30 and 300 MHz so sensitive to cable placement?
+  expected_sources: [notes/common-mode-cable.md]
+- id: d04
+  split: test3
+  question: Why is a 360-degree shield termination better than a pigtail?
+  expected_sources: [notes/common-mode-cable.md]
+- id: d05
+  split: test3
+  question: Which filter parts suppress differential-mode versus common-mode conducted noise?
+  expected_sources: [notes/dcdc-switching-noise.md]
+- id: d06
+  split: test3
+  question: Why should the input capacitor of a buck converter sit close to the MOSFET?
+  expected_sources: [notes/dcdc-switching-noise.md]
+- id: d07
+  split: test3
+  question: What is a guard band and why do labs use one?
+  expected_sources: [notes/measurement-practice.md]
+- id: d08
+  split: test3
+  question: What is the difference between a prescan and a final measurement?
+  expected_sources: [notes/measurement-practice.md]
+- id: d09
+  split: test3
+  question: How much delta in the noise floor can be ignored when comparing before and after scans?
+  expected_sources: [notes/rework-verification.md]
+- id: d10
+  split: test3
+  question: At what length does a ventilation slot start to leak?
+  expected_sources: [notes/shielding-grounding.md]
+- id: d11
+  split: test3
+  question: How far apart should the bonding points between metal parts be?
+  expected_sources: [notes/shielding-grounding.md]
+- id: d12
+  split: test3
+  question: Does spread spectrum clocking reduce the total radiated energy?
+  expected_sources: [notes/spread-spectrum.md]
+- id: d13
+  split: test3
+  question: How much lower are QP and AV readings than PK for a spread-spectrum clock?
+  expected_sources: [notes/spread-spectrum.md]
+- id: d14
+  split: test3
+  question: 哪個案例是在振盪器輸出端加磁珠，把 336 MHz 壓下來的？
+  expected_sources: [CASE-001]
+- id: d15
+  split: test3
+  question: 後側 I/O 擋板加導電襯墊、BIOS 開展頻的那個案例改善了多少？
+  expected_sources: [CASE-002]
+- id: d16
+  split: test3
+  question: 有沒有把 X 電容加到 0.47 µF 的傳導案例？
+  expected_sources: [CASE-003]
+- id: d17
+  split: test3
+  question: 共模電感從 5 mH 換成 10 mH 的是哪個案例？
+  expected_sources: [CASE-006]
+- id: d18
+  split: test3
+  question: eMMC 時脈經軟排線輻射時，排線腳位怎麼重新安排？
+  expected_sources: [CASE-007]
+- id: d19
+  split: test3
+  question: FM 頻段出現音訊時脈諧波時，源端串聯電阻用了幾歐姆？
+  expected_sources: [CASE-008]
+- id: d20
+  split: test3
+  question: 用 clamp-on ferrite 解決 adapter 線輻射的案例
+  expected_sources: [CASE-009, notes/common-mode-cable.md]
+- id: d21
+  split: test3
+  question: What test level is used for ESD air discharge in IEC 61000-4-2?
+  should_refuse: true
+- id: d22
+  split: test3
+  question: IEC 61000-3-2 諧波電流 Class A 的限值是多少？
+  should_refuse: true
+- id: d23
+  split: test3
+  question: How do I calculate SAR for a Wi-Fi module?
+  should_refuse: true
+- id: d24
+  split: test3
+  question: 輻射耐受（radiated immunity）測試的場強要設幾 V/m？
+  should_refuse: true

@@ -48,20 +48,22 @@ class Thresholds:
     # Secondary citations must be within this cosine of the best grounded hit
     # (hybrid mode only; None disables the relative cutoff).
     max_cosine_gap: float | None = None
+    # Secondary citations must also share this much vocabulary with the question
+    # (hybrid only): dense similarity alone is high between any two EMC texts.
+    min_secondary_coverage: float | None = None
 
 
 def citable(hits: list[Hit], th: Thresholds) -> list[Hit]:
-    """Grounded hits, minus secondary ones much weaker (by cosine) than the best."""
-    grounded_hits = [h for h in hits if grounded(h, th)]
-    if th.max_cosine_gap is None or not grounded_hits:
-        return grounded_hits
-    cosines = [h.cosine for h in grounded_hits if h.cosine is not None]
-    if not cosines:
-        return grounded_hits
-    floor = max(cosines) - th.max_cosine_gap
-    return [
-        h for i, h in enumerate(grounded_hits) if i == 0 or h.cosine is None or h.cosine >= floor
-    ]
+    """Grounded hits, minus secondary ones that are weak next to the best (hybrid mode)."""
+    out = [h for h in hits if grounded(h, th)]
+    if not out or all(h.cosine is None for h in out):
+        return out
+    if th.max_cosine_gap is not None:
+        floor = max(h.cosine for h in out if h.cosine is not None) - th.max_cosine_gap
+        out = [h for i, h in enumerate(out) if i == 0 or h.cosine is None or h.cosine >= floor]
+    if th.min_secondary_coverage is not None:
+        out = [h for i, h in enumerate(out) if i == 0 or h.coverage >= th.min_secondary_coverage]
+    return out
 
 
 def grounded(hit: Hit, th: Thresholds) -> bool:

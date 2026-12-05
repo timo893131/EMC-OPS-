@@ -268,3 +268,26 @@ def test_case_chinese_summary_is_indexed(ops) -> None:  # type: ignore[no-untype
     # A Chinese question about an English-written case, BM25-only.
     [(hit, _)] = ops.search_cases("散熱片浮接沒接地造成輻射", top_k=1)
     assert hit.case_id == "CASE-011"
+
+
+def test_secondary_citations_need_lexical_coverage() -> None:
+    from emc_labops.rag.answer import citable
+    from emc_labops.rag.retrieve import Hit
+
+    th = Thresholds(min_coverage=0.5, min_cosine=0.55, min_secondary_coverage=0.3)
+    # the second hit is grounded by cosine alone and shares few terms: dropped
+    hits = [Hit(0, 0.03, 0.2, 0.70), Hit(1, 0.02, 0.1, 0.68), Hit(2, 0.01, 0.4, 0.66)]
+    assert [h.index for h in citable(hits, th)] == [0, 2]  # top hit kept despite 0.2
+    # BM25-only mode is unaffected
+    lex = [Hit(0, 0.03, 0.9, None), Hit(1, 0.02, 0.6, None)]
+    assert citable(lex, th) == lex
+
+
+def test_notes_have_english_section_summaries() -> None:
+    from emc_labops.rag.index import load_documents
+
+    root = Path(__file__).resolve().parents[2] / "knowledge"
+    chunks = load_documents(root)
+    assert chunks and all("\nEN: " in f"\n{c.text}" for c in chunks), [
+        c.label for c in chunks if "EN: " not in c.text
+    ]
