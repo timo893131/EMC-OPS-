@@ -1,17 +1,19 @@
 {
   "date": "2026-12-05",
   "metrics": {
-    "hit_at_3": 0.92,
-    "citation_accuracy": 0.8554,
-    "refusal_rate": 0.9048,
-    "false_refusal_rate": 0.0933,
-    "n_questions": 96,
-    "n_answerable": 75,
-    "n_should_refuse": 21,
+    "hit_at_3": 1.0,
+    "mrr": 0.9632,
+    "citation_accuracy": 0.9148,
+    "refusal_rate": 0.92,
+    "false_refusal_rate": 0.0526,
+    "n_questions": 120,
+    "n_answerable": 95,
+    "n_should_refuse": 25,
     "by_split": {
       "dev": {
-        "hit_at_3": 0.9412,
-        "citation_accuracy": 0.9118,
+        "hit_at_3": 1.0,
+        "mrr": 0.9706,
+        "citation_accuracy": 0.9706,
         "refusal_rate": 1.0,
         "false_refusal_rate": 0.0,
         "n_questions": 22,
@@ -19,17 +21,19 @@
         "n_should_refuse": 5
       },
       "test": {
-        "hit_at_3": 0.8636,
-        "citation_accuracy": 0.8421,
+        "hit_at_3": 1.0,
+        "mrr": 0.9318,
+        "citation_accuracy": 0.85,
         "refusal_rate": 1.0,
-        "false_refusal_rate": 0.1364,
+        "false_refusal_rate": 0.0909,
         "n_questions": 30,
         "n_answerable": 22,
         "n_should_refuse": 8
       },
       "test2": {
         "hit_at_3": 1.0,
-        "citation_accuracy": 0.8125,
+        "mrr": 0.9688,
+        "citation_accuracy": 0.9062,
         "refusal_rate": 0.75,
         "false_refusal_rate": 0.0,
         "n_questions": 20,
@@ -37,16 +41,33 @@
         "n_should_refuse": 4
       },
       "test3": {
-        "hit_at_3": 0.9,
-        "citation_accuracy": 0.8542,
+        "hit_at_3": 1.0,
+        "mrr": 0.95,
+        "citation_accuracy": 0.9216,
         "refusal_rate": 0.75,
-        "false_refusal_rate": 0.2,
+        "false_refusal_rate": 0.15,
+        "n_questions": 24,
+        "n_answerable": 20,
+        "n_should_refuse": 4
+      },
+      "test4": {
+        "hit_at_3": 1.0,
+        "mrr": 1.0,
+        "citation_accuracy": 0.9333,
+        "refusal_rate": 1.0,
+        "false_refusal_rate": 0.0,
         "n_questions": 24,
         "n_answerable": 20,
         "n_should_refuse": 4
       }
     },
     "retrieval_mode": "hybrid",
+    "fusion": {
+      "method": "convex",
+      "rrf_k": 60,
+      "lexical_weight": 1.0,
+      "alpha": 0.6
+    },
     "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
     "answer_generator": "extractive",
     "chunks": 39,
@@ -71,12 +92,14 @@
       ],
       "cited": [
         "notes/clock-harmonics.md",
+        "notes/clock-harmonics.md",
         "notes/clock-harmonics.md"
       ],
       "expected": [
         "notes/clock-harmonics.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -97,6 +120,7 @@
         "notes/spread-spectrum.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -108,12 +132,11 @@
       "retrieved": [
         "notes/spread-spectrum.md",
         "notes/measurement-practice.md",
-        "CASE-010"
+        "notes/measurement-practice.md"
       ],
       "cited": [
         "notes/spread-spectrum.md",
-        "notes/measurement-practice.md",
-        "CASE-010"
+        "notes/measurement-practice.md"
       ],
       "expected": [
         "notes/measurement-practice.md",
@@ -121,6 +144,7 @@
         "CASE-010"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -143,6 +167,7 @@
         "notes/common-mode-cable.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -166,6 +191,7 @@
         "CASE-003"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -186,6 +212,7 @@
         "notes/shielding-grounding.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -208,6 +235,7 @@
         "notes/rework-verification.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -217,17 +245,19 @@
       "should_refuse": false,
       "refused": false,
       "retrieved": [
-        "CASE-008",
         "notes/measurement-practice.md",
-        "notes/spread-spectrum.md"
+        "notes/measurement-practice.md",
+        "CASE-008"
       ],
       "cited": [
+        "notes/measurement-practice.md",
         "notes/measurement-practice.md"
       ],
       "expected": [
         "notes/measurement-practice.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -238,8 +268,8 @@
       "refused": false,
       "retrieved": [
         "CASE-001",
-        "CASE-008",
-        "notes/clock-harmonics.md"
+        "notes/clock-harmonics.md",
+        "CASE-005"
       ],
       "cited": [
         "CASE-001"
@@ -248,6 +278,7 @@
         "CASE-001"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -259,7 +290,7 @@
       "retrieved": [
         "CASE-004",
         "notes/common-mode-cable.md",
-        "CASE-012"
+        "CASE-001"
       ],
       "cited": [
         "CASE-004",
@@ -270,6 +301,7 @@
         "notes/common-mode-cable.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -281,7 +313,7 @@
       "retrieved": [
         "CASE-005",
         "notes/common-mode-cable.md",
-        "CASE-009"
+        "notes/clock-harmonics.md"
       ],
       "cited": [
         "CASE-005"
@@ -290,6 +322,7 @@
         "CASE-005"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -311,6 +344,7 @@
         "CASE-006"
       ],
       "hit": true,
+      "reciprocal_rank": 0.5,
       "citation_precision": 0.5
     },
     {
@@ -322,7 +356,7 @@
       "retrieved": [
         "CASE-007",
         "notes/clock-harmonics.md",
-        "CASE-009"
+        "notes/clock-harmonics.md"
       ],
       "cited": [
         "CASE-007"
@@ -331,6 +365,7 @@
         "CASE-007"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -341,7 +376,7 @@
       "refused": false,
       "retrieved": [
         "CASE-012",
-        "notes/dcdc-switching-noise.md",
+        "notes/shielding-grounding.md",
         "CASE-011"
       ],
       "cited": [
@@ -352,6 +387,7 @@
         "notes/shielding-grounding.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -361,18 +397,19 @@
       "should_refuse": false,
       "refused": false,
       "retrieved": [
+        "CASE-011",
         "CASE-002",
-        "CASE-006",
-        "notes/dcdc-switching-noise.md"
+        "CASE-006"
       ],
       "cited": [
-        "CASE-002"
+        "CASE-011"
       ],
       "expected": [
         "CASE-011"
       ],
-      "hit": false,
-      "citation_precision": 0.0
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
     },
     {
       "id": "q16",
@@ -382,8 +419,8 @@
       "refused": false,
       "retrieved": [
         "CASE-008",
-        "notes/dcdc-switching-noise.md",
-        "CASE-006"
+        "CASE-006",
+        "notes/dcdc-switching-noise.md"
       ],
       "cited": [
         "CASE-008"
@@ -392,6 +429,7 @@
         "CASE-008"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -412,6 +450,7 @@
         "CASE-009"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -473,9 +512,9 @@
       "should_refuse": true,
       "refused": true,
       "retrieved": [
-        "notes/spread-spectrum.md",
-        "CASE-012",
-        "CASE-003"
+        "notes/shielding-grounding.md",
+        "CASE-003",
+        "notes/measurement-practice.md"
       ],
       "cited": []
     },
@@ -497,6 +536,7 @@
         "notes/dcdc-switching-noise.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -506,18 +546,20 @@
       "should_refuse": false,
       "refused": false,
       "retrieved": [
-        "notes/shielding-grounding.md",
         "notes/dcdc-switching-noise.md",
-        "CASE-006"
+        "CASE-003",
+        "notes/shielding-grounding.md"
       ],
       "cited": [
-        "notes/dcdc-switching-noise.md"
+        "notes/dcdc-switching-noise.md",
+        "CASE-003"
       ],
       "expected": [
         "notes/dcdc-switching-noise.md",
         "CASE-003"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -528,8 +570,8 @@
       "refused": false,
       "retrieved": [
         "notes/rework-verification.md",
-        "notes/measurement-practice.md",
-        "notes/spread-spectrum.md"
+        "notes/dcdc-switching-noise.md",
+        "notes/measurement-practice.md"
       ],
       "cited": [
         "notes/measurement-practice.md"
@@ -537,7 +579,8 @@
       "expected": [
         "notes/dcdc-switching-noise.md"
       ],
-      "hit": false,
+      "hit": true,
+      "reciprocal_rank": 0.5,
       "citation_precision": 0.0
     },
     {
@@ -548,8 +591,8 @@
       "refused": false,
       "retrieved": [
         "notes/shielding-grounding.md",
-        "CASE-012",
-        "CASE-011"
+        "CASE-011",
+        "CASE-012"
       ],
       "cited": [
         "notes/shielding-grounding.md"
@@ -559,6 +602,7 @@
         "CASE-012"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -580,6 +624,7 @@
         "CASE-011"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -600,6 +645,7 @@
         "notes/common-mode-cable.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -611,7 +657,7 @@
       "retrieved": [
         "notes/measurement-practice.md",
         "notes/measurement-practice.md",
-        "notes/rework-verification.md"
+        "notes/measurement-practice.md"
       ],
       "cited": [
         "notes/measurement-practice.md"
@@ -620,6 +666,7 @@
         "notes/measurement-practice.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -631,7 +678,7 @@
       "retrieved": [
         "notes/measurement-practice.md",
         "notes/measurement-practice.md",
-        "notes/spread-spectrum.md"
+        "notes/measurement-practice.md"
       ],
       "cited": [
         "notes/measurement-practice.md"
@@ -640,6 +687,7 @@
         "notes/measurement-practice.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -651,7 +699,7 @@
       "retrieved": [
         "notes/rework-verification.md",
         "notes/rework-verification.md",
-        "notes/clock-harmonics.md"
+        "notes/rework-verification.md"
       ],
       "cited": [
         "notes/rework-verification.md"
@@ -660,6 +708,7 @@
         "notes/rework-verification.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -670,8 +719,8 @@
       "refused": false,
       "retrieved": [
         "notes/rework-verification.md",
-        "notes/rework-verification.md",
-        "notes/measurement-practice.md"
+        "notes/measurement-practice.md",
+        "notes/rework-verification.md"
       ],
       "cited": [
         "notes/rework-verification.md"
@@ -680,6 +729,7 @@
         "notes/rework-verification.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -700,6 +750,7 @@
         "notes/spread-spectrum.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -723,6 +774,7 @@
         "CASE-008"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -733,8 +785,8 @@
       "refused": false,
       "retrieved": [
         "CASE-003",
-        "notes/clock-harmonics.md",
-        "notes/dcdc-switching-noise.md"
+        "notes/dcdc-switching-noise.md",
+        "notes/clock-harmonics.md"
       ],
       "cited": [
         "CASE-003"
@@ -743,6 +795,7 @@
         "CASE-003"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -752,15 +805,16 @@
       "should_refuse": false,
       "refused": true,
       "retrieved": [
+        "CASE-007",
         "CASE-011",
-        "notes/rework-verification.md",
-        "CASE-007"
+        "notes/rework-verification.md"
       ],
       "cited": [],
       "expected": [
         "CASE-007"
       ],
-      "hit": true
+      "hit": true,
+      "reciprocal_rank": 1.0
     },
     {
       "id": "t15",
@@ -771,7 +825,7 @@
       "retrieved": [
         "CASE-005",
         "notes/common-mode-cable.md",
-        "CASE-009"
+        "CASE-008"
       ],
       "cited": [
         "CASE-005",
@@ -781,6 +835,7 @@
         "CASE-005"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 0.5
     },
     {
@@ -798,7 +853,8 @@
       "expected": [
         "CASE-006"
       ],
-      "hit": true
+      "hit": true,
+      "reciprocal_rank": 1.0
     },
     {
       "id": "t17",
@@ -807,18 +863,19 @@
       "should_refuse": false,
       "refused": false,
       "retrieved": [
-        "notes/common-mode-cable.md",
         "CASE-009",
+        "notes/common-mode-cable.md",
         "notes/common-mode-cable.md"
       ],
       "cited": [
-        "notes/common-mode-cable.md",
-        "CASE-009"
+        "CASE-009",
+        "notes/common-mode-cable.md"
       ],
       "expected": [
         "CASE-009"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 0.5
     },
     {
@@ -839,6 +896,7 @@
         "notes/common-mode-cable.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -860,6 +918,7 @@
         "CASE-004"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -880,6 +939,7 @@
         "CASE-012"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -890,7 +950,7 @@
       "refused": false,
       "retrieved": [
         "notes/common-mode-cable.md",
-        "notes/dcdc-switching-noise.md",
+        "CASE-005",
         "notes/dcdc-switching-noise.md"
       ],
       "cited": [
@@ -899,7 +959,8 @@
       "expected": [
         "CASE-005"
       ],
-      "hit": false,
+      "hit": true,
+      "reciprocal_rank": 0.5,
       "citation_precision": 0.0
     },
     {
@@ -907,17 +968,21 @@
       "split": "test",
       "question": "BIOS 開啟展頻並在後側 I/O 加導電襯墊的案例",
       "should_refuse": false,
-      "refused": true,
+      "refused": false,
       "retrieved": [
         "notes/shielding-grounding.md",
-        "notes/clock-harmonics.md",
+        "CASE-002",
         "notes/clock-harmonics.md"
       ],
-      "cited": [],
+      "cited": [
+        "CASE-002"
+      ],
       "expected": [
         "CASE-002"
       ],
-      "hit": false
+      "hit": true,
+      "reciprocal_rank": 0.5,
+      "citation_precision": 1.0
     },
     {
       "id": "x01",
@@ -928,7 +993,7 @@
       "retrieved": [
         "notes/rework-verification.md",
         "CASE-010",
-        "notes/common-mode-cable.md"
+        "CASE-006"
       ],
       "cited": []
     },
@@ -965,9 +1030,9 @@
       "should_refuse": true,
       "refused": true,
       "retrieved": [
-        "notes/spread-spectrum.md",
         "notes/clock-harmonics.md",
-        "CASE-001"
+        "CASE-001",
+        "notes/spread-spectrum.md"
       ],
       "cited": []
     },
@@ -1041,6 +1106,7 @@
         "CASE-001"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1061,6 +1127,7 @@
         "CASE-002"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1081,6 +1148,7 @@
         "CASE-003"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1102,6 +1170,7 @@
         "CASE-004"
       ],
       "hit": true,
+      "reciprocal_rank": 0.5,
       "citation_precision": 0.5
     },
     {
@@ -1111,18 +1180,19 @@
       "should_refuse": false,
       "refused": false,
       "retrieved": [
-        "notes/common-mode-cable.md",
         "CASE-005",
-        "notes/clock-harmonics.md"
+        "notes/common-mode-cable.md",
+        "notes/spread-spectrum.md"
       ],
       "cited": [
-        "notes/common-mode-cable.md",
-        "CASE-005"
+        "CASE-005",
+        "notes/common-mode-cable.md"
       ],
       "expected": [
         "CASE-005"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 0.5
     },
     {
@@ -1144,6 +1214,7 @@
         "CASE-006"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 0.5
     },
     {
@@ -1153,19 +1224,19 @@
       "should_refuse": false,
       "refused": false,
       "retrieved": [
+        "CASE-007",
         "CASE-001",
-        "CASE-002",
-        "CASE-007"
+        "CASE-002"
       ],
       "cited": [
-        "CASE-001",
         "CASE-007"
       ],
       "expected": [
         "CASE-007"
       ],
       "hit": true,
-      "citation_precision": 0.5
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
     },
     {
       "id": "c08",
@@ -1174,19 +1245,19 @@
       "should_refuse": false,
       "refused": false,
       "retrieved": [
-        "notes/clock-harmonics.md",
         "CASE-008",
+        "notes/clock-harmonics.md",
         "notes/clock-harmonics.md"
       ],
       "cited": [
-        "notes/clock-harmonics.md",
         "CASE-008"
       ],
       "expected": [
         "CASE-008"
       ],
       "hit": true,
-      "citation_precision": 0.5
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
     },
     {
       "id": "c09",
@@ -1195,19 +1266,19 @@
       "should_refuse": false,
       "refused": false,
       "retrieved": [
-        "notes/common-mode-cable.md",
         "CASE-009",
+        "notes/common-mode-cable.md",
         "notes/dcdc-switching-noise.md"
       ],
       "cited": [
-        "notes/common-mode-cable.md",
         "CASE-009"
       ],
       "expected": [
         "CASE-009"
       ],
       "hit": true,
-      "citation_precision": 0.5
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
     },
     {
       "id": "c10",
@@ -1217,8 +1288,8 @@
       "refused": false,
       "retrieved": [
         "notes/spread-spectrum.md",
-        "CASE-010",
-        "notes/measurement-practice.md"
+        "notes/measurement-practice.md",
+        "CASE-010"
       ],
       "cited": [
         "notes/spread-spectrum.md",
@@ -1230,6 +1301,7 @@
         "notes/measurement-practice.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1250,6 +1322,7 @@
         "CASE-011"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1260,8 +1333,8 @@
       "refused": false,
       "retrieved": [
         "CASE-012",
-        "CASE-004",
-        "notes/shielding-grounding.md"
+        "notes/shielding-grounding.md",
+        "CASE-004"
       ],
       "cited": [
         "CASE-012"
@@ -1270,6 +1343,7 @@
         "CASE-012"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1290,6 +1364,7 @@
         "notes/clock-harmonics.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1300,8 +1375,8 @@
       "refused": false,
       "retrieved": [
         "notes/dcdc-switching-noise.md",
-        "notes/clock-harmonics.md",
-        "CASE-003"
+        "notes/shielding-grounding.md",
+        "notes/clock-harmonics.md"
       ],
       "cited": [
         "notes/dcdc-switching-noise.md"
@@ -1310,6 +1385,7 @@
         "notes/dcdc-switching-noise.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1321,7 +1397,7 @@
       "retrieved": [
         "notes/rework-verification.md",
         "notes/rework-verification.md",
-        "notes/clock-harmonics.md"
+        "notes/rework-verification.md"
       ],
       "cited": [
         "notes/rework-verification.md"
@@ -1330,6 +1406,7 @@
         "notes/rework-verification.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1352,6 +1429,7 @@
         "CASE-012"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1362,10 +1440,11 @@
       "refused": false,
       "retrieved": [
         "notes/measurement-practice.md",
-        "notes/rework-verification.md",
-        "notes/measurement-practice.md"
+        "notes/measurement-practice.md",
+        "notes/rework-verification.md"
       ],
       "cited": [
+        "notes/measurement-practice.md",
         "notes/measurement-practice.md"
       ]
     },
@@ -1389,9 +1468,9 @@
       "should_refuse": true,
       "refused": true,
       "retrieved": [
-        "notes/clock-harmonics.md",
-        "CASE-001",
-        "notes/common-mode-cable.md"
+        "notes/rework-verification.md",
+        "notes/common-mode-cable.md",
+        "notes/clock-harmonics.md"
       ],
       "cited": []
     },
@@ -1426,6 +1505,7 @@
         "notes/clock-harmonics.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1446,6 +1526,7 @@
         "notes/clock-harmonics.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1466,6 +1547,7 @@
         "notes/common-mode-cable.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1486,6 +1568,7 @@
         "notes/common-mode-cable.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1496,8 +1579,8 @@
       "refused": false,
       "retrieved": [
         "notes/dcdc-switching-noise.md",
-        "notes/rework-verification.md",
-        "CASE-006"
+        "CASE-006",
+        "CASE-003"
       ],
       "cited": [
         "notes/dcdc-switching-noise.md"
@@ -1506,6 +1589,7 @@
         "notes/dcdc-switching-noise.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1517,13 +1601,14 @@
       "retrieved": [
         "notes/dcdc-switching-noise.md",
         "CASE-003",
-        "notes/clock-harmonics.md"
+        "notes/common-mode-cable.md"
       ],
       "cited": [],
       "expected": [
         "notes/dcdc-switching-noise.md"
       ],
-      "hit": true
+      "hit": true,
+      "reciprocal_rank": 1.0
     },
     {
       "id": "d07",
@@ -1533,8 +1618,8 @@
       "refused": false,
       "retrieved": [
         "notes/measurement-practice.md",
-        "notes/dcdc-switching-noise.md",
-        "notes/clock-harmonics.md"
+        "notes/measurement-practice.md",
+        "notes/dcdc-switching-noise.md"
       ],
       "cited": [
         "notes/measurement-practice.md"
@@ -1543,6 +1628,7 @@
         "notes/measurement-practice.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1553,8 +1639,8 @@
       "refused": false,
       "retrieved": [
         "notes/measurement-practice.md",
-        "notes/measurement-practice.md",
-        "notes/rework-verification.md"
+        "CASE-010",
+        "notes/measurement-practice.md"
       ],
       "cited": [
         "notes/measurement-practice.md"
@@ -1563,6 +1649,7 @@
         "notes/measurement-practice.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1574,7 +1661,7 @@
       "retrieved": [
         "notes/rework-verification.md",
         "notes/rework-verification.md",
-        "notes/measurement-practice.md"
+        "notes/rework-verification.md"
       ],
       "cited": [
         "notes/rework-verification.md"
@@ -1583,6 +1670,7 @@
         "notes/rework-verification.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1604,6 +1692,7 @@
         "notes/shielding-grounding.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 0.5
     },
     {
@@ -1621,7 +1710,8 @@
       "expected": [
         "notes/shielding-grounding.md"
       ],
-      "hit": true
+      "hit": true,
+      "reciprocal_rank": 1.0
     },
     {
       "id": "d12",
@@ -1641,6 +1731,7 @@
         "notes/spread-spectrum.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1650,19 +1741,20 @@
       "should_refuse": false,
       "refused": false,
       "retrieved": [
-        "notes/spread-spectrum.md",
         "CASE-010",
+        "notes/spread-spectrum.md",
         "notes/spread-spectrum.md"
       ],
       "cited": [
-        "notes/spread-spectrum.md",
         "CASE-010",
+        "notes/spread-spectrum.md",
         "notes/spread-spectrum.md"
       ],
       "expected": [
         "notes/spread-spectrum.md"
       ],
       "hit": true,
+      "reciprocal_rank": 0.5,
       "citation_precision": 0.6667
     },
     {
@@ -1683,6 +1775,7 @@
         "CASE-001"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1693,34 +1786,40 @@
       "refused": false,
       "retrieved": [
         "notes/shielding-grounding.md",
-        "notes/clock-harmonics.md",
-        "notes/rework-verification.md"
+        "CASE-002",
+        "notes/clock-harmonics.md"
       ],
       "cited": [
-        "notes/shielding-grounding.md"
+        "notes/shielding-grounding.md",
+        "CASE-002"
       ],
       "expected": [
         "CASE-002"
       ],
-      "hit": false,
-      "citation_precision": 0.0
+      "hit": true,
+      "reciprocal_rank": 0.5,
+      "citation_precision": 0.5
     },
     {
       "id": "d16",
       "split": "test3",
       "question": "有沒有把 X 電容加到 0.47 µF 的傳導案例？",
       "should_refuse": false,
-      "refused": true,
+      "refused": false,
       "retrieved": [
+        "CASE-003",
         "CASE-006",
-        "CASE-001",
         "notes/dcdc-switching-noise.md"
       ],
-      "cited": [],
+      "cited": [
+        "CASE-003"
+      ],
       "expected": [
         "CASE-003"
       ],
-      "hit": false
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
     },
     {
       "id": "d17",
@@ -1729,15 +1828,16 @@
       "should_refuse": false,
       "refused": true,
       "retrieved": [
-        "notes/common-mode-cable.md",
         "CASE-006",
+        "notes/common-mode-cable.md",
         "notes/dcdc-switching-noise.md"
       ],
       "cited": [],
       "expected": [
         "CASE-006"
       ],
-      "hit": true
+      "hit": true,
+      "reciprocal_rank": 1.0
     },
     {
       "id": "d18",
@@ -1747,8 +1847,8 @@
       "refused": false,
       "retrieved": [
         "CASE-007",
-        "notes/common-mode-cable.md",
-        "notes/clock-harmonics.md"
+        "notes/clock-harmonics.md",
+        "notes/common-mode-cable.md"
       ],
       "cited": [
         "CASE-007"
@@ -1757,6 +1857,7 @@
         "CASE-007"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1766,19 +1867,19 @@
       "should_refuse": false,
       "refused": false,
       "retrieved": [
-        "notes/clock-harmonics.md",
         "CASE-008",
+        "notes/clock-harmonics.md",
         "notes/clock-harmonics.md"
       ],
       "cited": [
-        "notes/clock-harmonics.md",
         "CASE-008"
       ],
       "expected": [
         "CASE-008"
       ],
       "hit": true,
-      "citation_precision": 0.5
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
     },
     {
       "id": "d20",
@@ -1788,7 +1889,7 @@
       "refused": false,
       "retrieved": [
         "notes/common-mode-cable.md",
-        "notes/common-mode-cable.md",
+        "CASE-009",
         "notes/common-mode-cable.md"
       ],
       "cited": [
@@ -1799,6 +1900,7 @@
         "notes/common-mode-cable.md"
       ],
       "hit": true,
+      "reciprocal_rank": 1.0,
       "citation_precision": 1.0
     },
     {
@@ -1810,7 +1912,7 @@
       "retrieved": [
         "notes/measurement-practice.md",
         "CASE-003",
-        "CASE-012"
+        "notes/rework-verification.md"
       ],
       "cited": []
     },
@@ -1823,7 +1925,7 @@
       "retrieved": [
         "notes/dcdc-switching-noise.md",
         "notes/common-mode-cable.md",
-        "notes/common-mode-cable.md"
+        "notes/measurement-practice.md"
       ],
       "cited": [
         "notes/dcdc-switching-noise.md"
@@ -1836,8 +1938,8 @@
       "should_refuse": true,
       "refused": true,
       "retrieved": [
-        "notes/spread-spectrum.md",
         "notes/common-mode-cable.md",
+        "notes/spread-spectrum.md",
         "notes/spread-spectrum.md"
       ],
       "cited": []
@@ -1849,9 +1951,490 @@
       "should_refuse": true,
       "refused": true,
       "retrieved": [
-        "notes/clock-harmonics.md",
         "notes/common-mode-cable.md",
+        "notes/clock-harmonics.md",
         "notes/spread-spectrum.md"
+      ],
+      "cited": []
+    },
+    {
+      "id": "e01",
+      "split": "test4",
+      "question": "為什麼 duty cycle 偏離 50% 時偶次諧波會變明顯？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/clock-harmonics.md",
+        "notes/spread-spectrum.md",
+        "notes/rework-verification.md"
+      ],
+      "cited": [
+        "notes/clock-harmonics.md"
+      ],
+      "expected": [
+        "notes/clock-harmonics.md"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e02",
+      "split": "test4",
+      "question": "諧波推測時，次數 n 越小代表什麼？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/clock-harmonics.md",
+        "notes/spread-spectrum.md",
+        "notes/spread-spectrum.md"
+      ],
+      "cited": [
+        "notes/clock-harmonics.md"
+      ],
+      "expected": [
+        "notes/clock-harmonics.md"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e03",
+      "split": "test4",
+      "question": "用電流探棒量纜線共模電流有什麼用？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/common-mode-cable.md",
+        "notes/common-mode-cable.md",
+        "notes/common-mode-cable.md"
+      ],
+      "cited": [
+        "notes/common-mode-cable.md",
+        "notes/common-mode-cable.md"
+      ],
+      "expected": [
+        "notes/common-mode-cable.md"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e04",
+      "split": "test4",
+      "question": "LISN 要搭配什麼才能分辨差模和共模雜訊？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/dcdc-switching-noise.md",
+        "notes/rework-verification.md",
+        "notes/common-mode-cable.md"
+      ],
+      "cited": [
+        "notes/dcdc-switching-noise.md"
+      ],
+      "expected": [
+        "notes/dcdc-switching-noise.md"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e05",
+      "split": "test4",
+      "question": "CE 限值在 0.15 到 0.5 MHz 之間是怎麼內插的？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/dcdc-switching-noise.md",
+        "CASE-003",
+        "notes/dcdc-switching-noise.md"
+      ],
+      "cited": [
+        "notes/dcdc-switching-noise.md"
+      ],
+      "expected": [
+        "notes/dcdc-switching-noise.md"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e06",
+      "split": "test4",
+      "question": "什麼情況下判定會是 NEEDS_QP？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/measurement-practice.md",
+        "notes/spread-spectrum.md",
+        "CASE-010"
+      ],
+      "cited": [
+        "notes/measurement-practice.md",
+        "notes/spread-spectrum.md"
+      ],
+      "expected": [
+        "notes/measurement-practice.md",
+        "notes/spread-spectrum.md"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e07",
+      "split": "test4",
+      "question": "1 GHz 以上的最終量測要看哪種偵測器的讀值？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/measurement-practice.md",
+        "notes/spread-spectrum.md",
+        "notes/measurement-practice.md"
+      ],
+      "cited": [
+        "notes/measurement-practice.md",
+        "notes/measurement-practice.md"
+      ],
+      "expected": [
+        "notes/measurement-practice.md"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e08",
+      "split": "test4",
+      "question": "前後比對為什麼要在同一個測試場地、同樣的纜線擺放下進行？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/rework-verification.md",
+        "notes/common-mode-cable.md",
+        "notes/common-mode-cable.md"
+      ],
+      "cited": [
+        "notes/rework-verification.md"
+      ],
+      "expected": [
+        "notes/rework-verification.md"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e09",
+      "split": "test4",
+      "question": "改善量比量測重複性還小的時候該怎麼辦？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/rework-verification.md",
+        "notes/measurement-practice.md",
+        "notes/measurement-practice.md"
+      ],
+      "cited": [
+        "notes/rework-verification.md"
+      ],
+      "expected": [
+        "notes/rework-verification.md"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e10",
+      "split": "test4",
+      "question": "板上屏蔽罩的接地點不夠密會發生什麼事？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/shielding-grounding.md",
+        "notes/shielding-grounding.md",
+        "notes/shielding-grounding.md"
+      ],
+      "cited": [
+        "notes/shielding-grounding.md",
+        "notes/shielding-grounding.md"
+      ],
+      "expected": [
+        "notes/shielding-grounding.md"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e11",
+      "split": "test4",
+      "question": "用銅箔暫時封住機殼縫隙的目的是什麼？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/shielding-grounding.md",
+        "notes/shielding-grounding.md",
+        "notes/shielding-grounding.md"
+      ],
+      "cited": [
+        "notes/shielding-grounding.md"
+      ],
+      "expected": [
+        "notes/shielding-grounding.md"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e12",
+      "split": "test4",
+      "question": "對展頻時脈做諧波推測時，頻率容差要怎麼調整？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/spread-spectrum.md",
+        "notes/clock-harmonics.md",
+        "notes/spread-spectrum.md"
+      ],
+      "cited": [
+        "notes/spread-spectrum.md",
+        "notes/clock-harmonics.md",
+        "notes/spread-spectrum.md"
+      ],
+      "expected": [
+        "notes/spread-spectrum.md"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 0.6667
+    },
+    {
+      "id": "e13",
+      "split": "test4",
+      "question": "開啟展頻對 PCIe 和 USB 介面有什麼影響？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "notes/spread-spectrum.md",
+        "notes/common-mode-cable.md",
+        "CASE-004"
+      ],
+      "cited": [
+        "notes/spread-spectrum.md"
+      ],
+      "expected": [
+        "notes/spread-spectrum.md"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e14",
+      "split": "test4",
+      "question": "Which case used a 2.2 ohm plus 1 nF snubber?",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-003",
+        "CASE-007",
+        "notes/clock-harmonics.md"
+      ],
+      "cited": [
+        "CASE-003"
+      ],
+      "expected": [
+        "CASE-003"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e15",
+      "split": "test4",
+      "question": "What fixed the 125 and 175 MHz peaks from the LAN PHY?",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-005",
+        "notes/common-mode-cable.md",
+        "CASE-008"
+      ],
+      "cited": [
+        "CASE-005"
+      ],
+      "expected": [
+        "CASE-005"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e16",
+      "split": "test4",
+      "question": "散熱片四角用彈片接地後改善了幾 dB？",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-011",
+        "notes/shielding-grounding.md",
+        "notes/rework-verification.md"
+      ],
+      "cited": [
+        "CASE-011"
+      ],
+      "expected": [
+        "CASE-011"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e17",
+      "split": "test4",
+      "question": "How much did honeycomb ventilation holes and a memory shield can improve emissions?",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-012",
+        "notes/shielding-grounding.md",
+        "notes/shielding-grounding.md"
+      ],
+      "cited": [
+        "CASE-012"
+      ],
+      "expected": [
+        "CASE-012"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e18",
+      "split": "test4",
+      "question": "Which case needed no hardware change because the QP reading passed?",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-010",
+        "notes/measurement-practice.md",
+        "notes/measurement-practice.md"
+      ],
+      "cited": [
+        "notes/measurement-practice.md"
+      ],
+      "expected": [
+        "CASE-010"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 0.0
+    },
+    {
+      "id": "e19",
+      "split": "test4",
+      "question": "USB3 receptacle 改成 360 度外殼接地加 EMI 彈片的案例",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-004",
+        "notes/common-mode-cable.md",
+        "notes/shielding-grounding.md"
+      ],
+      "cited": [
+        "CASE-004",
+        "notes/common-mode-cable.md"
+      ],
+      "expected": [
+        "CASE-004",
+        "notes/common-mode-cable.md"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e20",
+      "split": "test4",
+      "question": "How was the 48 MHz oscillator output filtered?",
+      "should_refuse": false,
+      "refused": false,
+      "retrieved": [
+        "CASE-001",
+        "notes/clock-harmonics.md",
+        "CASE-009"
+      ],
+      "cited": [
+        "CASE-001"
+      ],
+      "expected": [
+        "CASE-001"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1.0,
+      "citation_precision": 1.0
+    },
+    {
+      "id": "e21",
+      "split": "test4",
+      "question": "CISPR 25 車用傳導發射的限值是多少？",
+      "should_refuse": true,
+      "refused": true,
+      "retrieved": [
+        "notes/dcdc-switching-noise.md",
+        "notes/measurement-practice.md",
+        "notes/dcdc-switching-noise.md"
+      ],
+      "cited": []
+    },
+    {
+      "id": "e22",
+      "split": "test4",
+      "question": "How do I design a PCB stack-up for 10 Gb/s SerDes impedance control?",
+      "should_refuse": true,
+      "refused": true,
+      "retrieved": [
+        "notes/shielding-grounding.md",
+        "CASE-002",
+        "CASE-006"
+      ],
+      "cited": []
+    },
+    {
+      "id": "e23",
+      "split": "test4",
+      "question": "電波暗室的 NSA 驗證要怎麼做？",
+      "should_refuse": true,
+      "refused": true,
+      "retrieved": [
+        "notes/shielding-grounding.md",
+        "notes/rework-verification.md",
+        "notes/common-mode-cable.md"
+      ],
+      "cited": []
+    },
+    {
+      "id": "e24",
+      "split": "test4",
+      "question": "What is the conducted immunity test level in IEC 61000-4-6?",
+      "should_refuse": true,
+      "refused": true,
+      "retrieved": [
+        "notes/shielding-grounding.md",
+        "notes/measurement-practice.md",
+        "notes/dcdc-switching-noise.md"
       ],
       "cited": []
     }

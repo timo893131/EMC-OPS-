@@ -1,0 +1,440 @@
+{
+  "date": "2026-12-05",
+  "variants": [
+    {
+      "variant": "BM25 ranking only",
+      "fusion": {
+        "method": "lexical",
+        "rrf_k": 60,
+        "lexical_weight": 1.0,
+        "alpha": 0.5
+      },
+      "metrics": {
+        "hit_at_3": 1.0,
+        "mrr": 0.9789,
+        "citation_accuracy": 0.9251,
+        "refusal_rate": 0.92,
+        "false_refusal_rate": 0.0632,
+        "n_questions": 120,
+        "n_answerable": 95,
+        "n_should_refuse": 25,
+        "by_split": {
+          "dev": {
+            "hit_at_3": 1.0,
+            "mrr": 0.9706,
+            "citation_accuracy": 0.9706,
+            "refusal_rate": 1.0,
+            "false_refusal_rate": 0.0,
+            "n_questions": 22,
+            "n_answerable": 17,
+            "n_should_refuse": 5
+          },
+          "test": {
+            "hit_at_3": 1.0,
+            "mrr": 0.9773,
+            "citation_accuracy": 0.9211,
+            "refusal_rate": 1.0,
+            "false_refusal_rate": 0.1364,
+            "n_questions": 30,
+            "n_answerable": 22,
+            "n_should_refuse": 8
+          },
+          "test2": {
+            "hit_at_3": 1.0,
+            "mrr": 0.9688,
+            "citation_accuracy": 0.9062,
+            "refusal_rate": 0.75,
+            "false_refusal_rate": 0.0,
+            "n_questions": 20,
+            "n_answerable": 16,
+            "n_should_refuse": 4
+          },
+          "test3": {
+            "hit_at_3": 1.0,
+            "mrr": 0.975,
+            "citation_accuracy": 0.9216,
+            "refusal_rate": 0.75,
+            "false_refusal_rate": 0.15,
+            "n_questions": 24,
+            "n_answerable": 20,
+            "n_should_refuse": 4
+          },
+          "test4": {
+            "hit_at_3": 1.0,
+            "mrr": 1.0,
+            "citation_accuracy": 0.9083,
+            "refusal_rate": 1.0,
+            "false_refusal_rate": 0.0,
+            "n_questions": 24,
+            "n_answerable": 20,
+            "n_should_refuse": 4
+          }
+        },
+        "retrieval_mode": "hybrid",
+        "fusion": {
+          "method": "lexical",
+          "rrf_k": 60,
+          "lexical_weight": 1.0,
+          "alpha": 0.5
+        },
+        "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+        "answer_generator": "extractive",
+        "chunks": 39,
+        "thresholds": {
+          "min_coverage": 0.5,
+          "min_cosine": 0.55,
+          "max_cosine_gap": 0.1,
+          "min_secondary_coverage": 0.3
+        }
+      }
+    },
+    {
+      "variant": "Dense ranking only",
+      "fusion": {
+        "method": "dense",
+        "rrf_k": 60,
+        "lexical_weight": 1.0,
+        "alpha": 0.5
+      },
+      "metrics": {
+        "hit_at_3": 0.7895,
+        "mrr": 0.6684,
+        "citation_accuracy": 0.7812,
+        "refusal_rate": 0.88,
+        "false_refusal_rate": 0.1579,
+        "n_questions": 120,
+        "n_answerable": 95,
+        "n_should_refuse": 25,
+        "by_split": {
+          "dev": {
+            "hit_at_3": 0.8824,
+            "mrr": 0.8824,
+            "citation_accuracy": 0.9375,
+            "refusal_rate": 1.0,
+            "false_refusal_rate": 0.0588,
+            "n_questions": 22,
+            "n_answerable": 17,
+            "n_should_refuse": 5
+          },
+          "test": {
+            "hit_at_3": 0.7273,
+            "mrr": 0.5076,
+            "citation_accuracy": 0.75,
+            "refusal_rate": 0.875,
+            "false_refusal_rate": 0.2727,
+            "n_questions": 30,
+            "n_answerable": 22,
+            "n_should_refuse": 8
+          },
+          "test2": {
+            "hit_at_3": 0.875,
+            "mrr": 0.7083,
+            "citation_accuracy": 0.7188,
+            "refusal_rate": 0.75,
+            "false_refusal_rate": 0.0,
+            "n_questions": 20,
+            "n_answerable": 16,
+            "n_should_refuse": 4
+          },
+          "test3": {
+            "hit_at_3": 0.7,
+            "mrr": 0.5917,
+            "citation_accuracy": 0.7262,
+            "refusal_rate": 0.75,
+            "false_refusal_rate": 0.3,
+            "n_questions": 24,
+            "n_answerable": 20,
+            "n_should_refuse": 4
+          },
+          "test4": {
+            "hit_at_3": 0.8,
+            "mrr": 0.7083,
+            "citation_accuracy": 0.7685,
+            "refusal_rate": 1.0,
+            "false_refusal_rate": 0.1,
+            "n_questions": 24,
+            "n_answerable": 20,
+            "n_should_refuse": 4
+          }
+        },
+        "retrieval_mode": "hybrid",
+        "fusion": {
+          "method": "dense",
+          "rrf_k": 60,
+          "lexical_weight": 1.0,
+          "alpha": 0.5
+        },
+        "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+        "answer_generator": "extractive",
+        "chunks": 39,
+        "thresholds": {
+          "min_coverage": 0.5,
+          "min_cosine": 0.55,
+          "max_cosine_gap": 0.1,
+          "min_secondary_coverage": 0.3
+        }
+      }
+    },
+    {
+      "variant": "RRF k=60 (previous default)",
+      "fusion": {
+        "method": "rrf",
+        "rrf_k": 60,
+        "lexical_weight": 1.0,
+        "alpha": 0.5
+      },
+      "metrics": {
+        "hit_at_3": 0.9158,
+        "mrr": 0.8386,
+        "citation_accuracy": 0.8525,
+        "refusal_rate": 0.92,
+        "false_refusal_rate": 0.0842,
+        "n_questions": 120,
+        "n_answerable": 95,
+        "n_should_refuse": 25,
+        "by_split": {
+          "dev": {
+            "hit_at_3": 0.9412,
+            "mrr": 0.8824,
+            "citation_accuracy": 0.9118,
+            "refusal_rate": 1.0,
+            "false_refusal_rate": 0.0,
+            "n_questions": 22,
+            "n_answerable": 17,
+            "n_should_refuse": 5
+          },
+          "test": {
+            "hit_at_3": 0.8636,
+            "mrr": 0.7879,
+            "citation_accuracy": 0.8421,
+            "refusal_rate": 1.0,
+            "false_refusal_rate": 0.1364,
+            "n_questions": 30,
+            "n_answerable": 22,
+            "n_should_refuse": 8
+          },
+          "test2": {
+            "hit_at_3": 1.0,
+            "mrr": 0.8333,
+            "citation_accuracy": 0.8125,
+            "refusal_rate": 0.75,
+            "false_refusal_rate": 0.0,
+            "n_questions": 20,
+            "n_answerable": 16,
+            "n_should_refuse": 4
+          },
+          "test3": {
+            "hit_at_3": 0.9,
+            "mrr": 0.85,
+            "citation_accuracy": 0.8542,
+            "refusal_rate": 0.75,
+            "false_refusal_rate": 0.2,
+            "n_questions": 24,
+            "n_answerable": 20,
+            "n_should_refuse": 4
+          },
+          "test4": {
+            "hit_at_3": 0.9,
+            "mrr": 0.85,
+            "citation_accuracy": 0.8421,
+            "refusal_rate": 1.0,
+            "false_refusal_rate": 0.05,
+            "n_questions": 24,
+            "n_answerable": 20,
+            "n_should_refuse": 4
+          }
+        },
+        "retrieval_mode": "hybrid",
+        "fusion": {
+          "method": "rrf",
+          "rrf_k": 60,
+          "lexical_weight": 1.0,
+          "alpha": 0.5
+        },
+        "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+        "answer_generator": "extractive",
+        "chunks": 39,
+        "thresholds": {
+          "min_coverage": 0.5,
+          "min_cosine": 0.55,
+          "max_cosine_gap": 0.1,
+          "min_secondary_coverage": 0.3
+        }
+      }
+    },
+    {
+      "variant": "RRF k=60, BM25 weight 2",
+      "fusion": {
+        "method": "rrf",
+        "rrf_k": 60,
+        "lexical_weight": 2.0,
+        "alpha": 0.5
+      },
+      "metrics": {
+        "hit_at_3": 0.9474,
+        "mrr": 0.8912,
+        "citation_accuracy": 0.8788,
+        "refusal_rate": 0.92,
+        "false_refusal_rate": 0.0737,
+        "n_questions": 120,
+        "n_answerable": 95,
+        "n_should_refuse": 25,
+        "by_split": {
+          "dev": {
+            "hit_at_3": 1.0,
+            "mrr": 0.9118,
+            "citation_accuracy": 0.9412,
+            "refusal_rate": 1.0,
+            "false_refusal_rate": 0.0,
+            "n_questions": 22,
+            "n_answerable": 17,
+            "n_should_refuse": 5
+          },
+          "test": {
+            "hit_at_3": 0.9091,
+            "mrr": 0.8258,
+            "citation_accuracy": 0.8421,
+            "refusal_rate": 1.0,
+            "false_refusal_rate": 0.1364,
+            "n_questions": 30,
+            "n_answerable": 22,
+            "n_should_refuse": 8
+          },
+          "test2": {
+            "hit_at_3": 1.0,
+            "mrr": 0.9375,
+            "citation_accuracy": 0.875,
+            "refusal_rate": 0.75,
+            "false_refusal_rate": 0.0,
+            "n_questions": 20,
+            "n_answerable": 16,
+            "n_should_refuse": 4
+          },
+          "test3": {
+            "hit_at_3": 0.9,
+            "mrr": 0.875,
+            "citation_accuracy": 0.8854,
+            "refusal_rate": 0.75,
+            "false_refusal_rate": 0.2,
+            "n_questions": 24,
+            "n_answerable": 20,
+            "n_should_refuse": 4
+          },
+          "test4": {
+            "hit_at_3": 0.95,
+            "mrr": 0.925,
+            "citation_accuracy": 0.8583,
+            "refusal_rate": 1.0,
+            "false_refusal_rate": 0.0,
+            "n_questions": 24,
+            "n_answerable": 20,
+            "n_should_refuse": 4
+          }
+        },
+        "retrieval_mode": "hybrid",
+        "fusion": {
+          "method": "rrf",
+          "rrf_k": 60,
+          "lexical_weight": 2.0,
+          "alpha": 0.5
+        },
+        "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+        "answer_generator": "extractive",
+        "chunks": 39,
+        "thresholds": {
+          "min_coverage": 0.5,
+          "min_cosine": 0.55,
+          "max_cosine_gap": 0.1,
+          "min_secondary_coverage": 0.3
+        }
+      }
+    },
+    {
+      "variant": "Convex α=0.6 (default)",
+      "fusion": {
+        "method": "convex",
+        "rrf_k": 60,
+        "lexical_weight": 1.0,
+        "alpha": 0.6
+      },
+      "metrics": {
+        "hit_at_3": 1.0,
+        "mrr": 0.9632,
+        "citation_accuracy": 0.9148,
+        "refusal_rate": 0.92,
+        "false_refusal_rate": 0.0526,
+        "n_questions": 120,
+        "n_answerable": 95,
+        "n_should_refuse": 25,
+        "by_split": {
+          "dev": {
+            "hit_at_3": 1.0,
+            "mrr": 0.9706,
+            "citation_accuracy": 0.9706,
+            "refusal_rate": 1.0,
+            "false_refusal_rate": 0.0,
+            "n_questions": 22,
+            "n_answerable": 17,
+            "n_should_refuse": 5
+          },
+          "test": {
+            "hit_at_3": 1.0,
+            "mrr": 0.9318,
+            "citation_accuracy": 0.85,
+            "refusal_rate": 1.0,
+            "false_refusal_rate": 0.0909,
+            "n_questions": 30,
+            "n_answerable": 22,
+            "n_should_refuse": 8
+          },
+          "test2": {
+            "hit_at_3": 1.0,
+            "mrr": 0.9688,
+            "citation_accuracy": 0.9062,
+            "refusal_rate": 0.75,
+            "false_refusal_rate": 0.0,
+            "n_questions": 20,
+            "n_answerable": 16,
+            "n_should_refuse": 4
+          },
+          "test3": {
+            "hit_at_3": 1.0,
+            "mrr": 0.95,
+            "citation_accuracy": 0.9216,
+            "refusal_rate": 0.75,
+            "false_refusal_rate": 0.15,
+            "n_questions": 24,
+            "n_answerable": 20,
+            "n_should_refuse": 4
+          },
+          "test4": {
+            "hit_at_3": 1.0,
+            "mrr": 1.0,
+            "citation_accuracy": 0.9333,
+            "refusal_rate": 1.0,
+            "false_refusal_rate": 0.0,
+            "n_questions": 24,
+            "n_answerable": 20,
+            "n_should_refuse": 4
+          }
+        },
+        "retrieval_mode": "hybrid",
+        "fusion": {
+          "method": "convex",
+          "rrf_k": 60,
+          "lexical_weight": 1.0,
+          "alpha": 0.6
+        },
+        "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+        "answer_generator": "extractive",
+        "chunks": 39,
+        "thresholds": {
+          "min_coverage": 0.5,
+          "min_cosine": 0.55,
+          "max_cosine_gap": 0.1,
+          "min_secondary_coverage": 0.3
+        }
+      }
+    }
+  ]
+}

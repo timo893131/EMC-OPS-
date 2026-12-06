@@ -1,7 +1,7 @@
 PY ?= python
 DEMO_DIR ?= data/demo
 
-.PHONY: help install model eval eval-bm25 mcp demo-data validate-limits test cov lint format typecheck check bench serve seed-demo docker-build up lock
+.PHONY: help install model eval eval-bm25 ablation mcp demo-data validate-limits test cov lint format typecheck check bench serve seed-demo docker-build up lock
 
 help:
 	@grep -E '^[a-z-]+:' Makefile | cut -d: -f1
@@ -20,6 +20,10 @@ eval:
 # Same evaluation with the embedding model disabled (BM25-only), for comparison
 eval-bm25:
 	EMC_LABOPS_EMBEDDING_MODEL_DIR=none $(PY) eval/run_eval.py --suffix=-bm25
+
+# Ranking/fusion ablation on all eval splits (needs `make model`) -> eval/results/ablation-<date>.json
+ablation:
+	$(PY) eval/ablation.py
 
 # Read-only MCP server on stdio (for Claude Desktop or any MCP client)
 mcp:
