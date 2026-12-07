@@ -51,6 +51,27 @@ class Thresholds:
     # Secondary citations must also share this much vocabulary with the question
     # (hybrid only): dense similarity alone is high between any two EMC texts.
     min_secondary_coverage: float | None = None
+    # A question that names a standard (IEC 61000-4-2, CISPR 25, ...) is only answered
+    # from chunks that name the same standard.
+    require_named_standards: bool = True
+
+
+# Standard designations: a body followed by its number, as written in the standards.
+_STANDARD = re.compile(
+    r"\b(?:(?:IEC|CISPR|EN|ISO|ANSI|ETSI|SAE)\s?-?\s?\d+(?:[-.]\d+)*"
+    r"|FCC\s+[Pp]art\s+\d+|MIL-STD-\d+[A-Z]?)"
+)
+
+
+def named_standards(text: str) -> set[str]:
+    """Standard designations in ``text``, normalised (``IEC 61000-4-2``, ``FCC PART 15``)."""
+    out = set()
+    for m in _STANDARD.finditer(text):
+        body = re.match(r"[A-Za-z]+(?:-STD)?", m.group(0))
+        assert body is not None
+        rest = m.group(0)[body.end() :].lstrip(" -")
+        out.add(f"{body.group(0).upper()} {rest.upper()}".strip())
+    return out
 
 
 def citable(hits: list[Hit], th: Thresholds) -> list[Hit]:
@@ -64,6 +85,10 @@ def citable(hits: list[Hit], th: Thresholds) -> list[Hit]:
     if th.min_secondary_coverage is not None:
         out = [h for i, h in enumerate(out) if i == 0 or h.coverage >= th.min_secondary_coverage]
     return out
+
+
+def _chunk_text(c: Chunk) -> str:
+    return f"{c.title}\n{c.section}\n{c.text}"
 
 
 def grounded(hit: Hit, th: Thresholds) -> bool:
@@ -103,6 +128,10 @@ def answer_question(
 ) -> Answer:
     th = thresholds or Thresholds()
     hits = citable(index.search(question, top_k=top_k), th)
+    wanted = named_standards(question) if th.require_named_standards else set()
+    if wanted:
+        # answerability: notes that never mention the standard cannot answer for it
+        hits = [h for h in hits if wanted <= named_standards(_chunk_text(index.chunks[h.index]))]
     if not hits:
         return Answer(question, REFUSAL, True, [], index.mode)
 

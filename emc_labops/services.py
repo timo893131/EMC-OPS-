@@ -279,6 +279,7 @@ class LabOps:
             st.rag_min_cosine,
             st.rag_max_cosine_gap,
             st.rag_min_secondary_coverage,
+            st.rag_require_named_standards,
         )
 
     def embedder(self) -> Embedder | None:

@@ -15,6 +15,27 @@ on-premises deployment: one `docker compose up`, no outbound network needed.
 
 **All demo data is synthetic** (fictional products, generated spectra).
 
+### Highlights
+
+* **Domain logic you can audit.** Every EMC rule — margin, verdict, limit interpolation
+  and harmonic matching — is a pure function on `Decimal` in `emc_labops/core`, with
+  99 % test coverage; reports carry SHA-256 hashes of their source files.
+* **RAG that refuses instead of guessing.** Every answer cites its sources, and a
+  question outside the knowledge base gets 「資料庫中找不到依據」. A rule-based
+  answerability check also refuses questions about standards the notes don't contain.
+  Runs fully offline: BM25 plus a local ONNX embedding model, with an LLM as an option.
+* **Evaluated like an experiment, not a demo.**
+  * 140 questions across a dev split and **five held-out splits**, each committed to git
+    *before* the change it measures; parameters were tuned on dev only.
+  * Five rounds of fixes, each with before/after numbers, an ablation of ranking methods
+    and an error analysis.
+  * Held-out test split: Hit@3 **0.86 → 1.00**, MRR **0.79 → 0.93**.
+  * Full story: [`docs/rag-evaluation.md`](docs/rag-evaluation.md).
+* **Agent-ready.** A read-only MCP server exposes the same service layer to AI agents,
+  tested end to end over stdio.
+* **Shippable.** One `docker compose up`, SQLite or PostgreSQL, Alembic migrations,
+  structured logs and CI (ruff, mypy, tests, offline eval, Docker health check).
+
 | Run detail: spectrum, limits, worst points, harmonic candidates | Rework verification report |
 |---|---|
 | ![Spectrum with limit lines and worst points](docs/img/spectrum.png) | ![Before/after compare report](docs/img/compare-report.png) |
@@ -94,13 +115,14 @@ last column.
 | What | Result | Reproduce |
 |---|---|---|
 | Import + analysis of a 10,009-point RE scan, full service path (parse, store in SQLite, evaluate) | **0.73 s** median of 5 on Python 3.13 (core parse 0.05 s + evaluate 0.50 s); **0.88 s** on Python 3.12 from a fresh clone | `make bench` |
-| Tests | **165** passed (unit, API, golden reports, MCP over stdio, eval) | `make test` |
+| Tests | **168** passed (unit, API, golden reports, MCP over stdio, eval) | `make test` |
 | Coverage | **96 %** overall, **99 %** for `emc_labops/core` | `make cov` |
-| RAG Hit@3 / MRR, **held-out test split** (30 questions) | **1.00 / 0.93** hybrid · **1.00 / 0.98** BM25-only | `make model && make eval` / `make eval-bm25` |
-| RAG citation accuracy, test split | **0.85** hybrid · **0.94** BM25-only | `make eval` / `make eval-bm25` |
+| RAG Hit@3 / MRR / nDCG@3, **held-out test split** (30 questions) | **1.00 / 0.93 / 0.92** hybrid · **1.00 / 0.98 / 0.93** BM25-only | `make model && make eval` / `make eval-bm25` |
+| RAG citation accuracy, test split (strict · lenient) | **0.85 · 0.95** hybrid · **0.94 · 0.96** BM25-only | `make eval` / `make eval-bm25` |
 | Refusal on should-refuse questions, test split | **1.00** (8/8) in both modes | `make eval` |
 | False refusals, test split | **0.09** hybrid (2/22) · **0.18** BM25-only (4/22) | `make eval` / `make eval-bm25` |
-| Fusion change measured on a fresh held-out split (test4): Hit@3 / MRR / citation accuracy | **0.90 / 0.85 / 0.84 → 1.00 / 1.00 / 0.93** (RRF → convex fusion) | `make ablation` |
+| Fusion change on a fresh held-out split (test4): Hit@3 / MRR / citation accuracy | **0.90 / 0.85 / 0.84 → 1.00 / 1.00 / 0.93** (RRF → convex fusion) | `make ablation` |
+| Answerability check on a fresh held-out split (test5): refusal rate | **0.88 → 1.00**, false refusals 0.00 → 0.00 | `make eval` |
 
 Bench machine: 4-vCPU cloud VM (Intel Xeon @ 2.30 GHz), run on 2026-12-04;
 `make bench` prints the CPU and Python version with the timings, so run it on your own
@@ -138,36 +160,37 @@ health check on every push.
 
 ### Evaluation details
 
-**Full write-up, with the iteration log, an ablation of ranking methods and an error
-analysis: [`docs/rag-evaluation.md`](docs/rag-evaluation.md).**
+**Full write-up — iteration log, ranking ablation, graded relevance, error analysis and
+threats to validity: [`docs/rag-evaluation.md`](docs/rag-evaluation.md).**
 
-`make eval` runs the 120 questions in `eval/questions.yaml` against a fresh database seeded
+`make eval` runs the 140 questions in `eval/questions.yaml` against a fresh database seeded
 with the demo data and writes `eval/results/<date>.json`; `make eval-bm25` runs them with
-the embedding model disabled, and `make ablation` compares ranking methods. Questions are
-split into `dev` (22, the only split used for tuning) and four held-out splits, each
-committed to git before the change it measures: `test` (30, the main numbers), `test2`
-(20, Chinese questions about English cases), `test3` (24, English questions about Chinese
-notes) and `test4` (24, written before the fusion change). Refuse-questions are
-EMC-adjacent on purpose (ESD, surge, CISPR 25, MIL-STD-461).
+the embedding model disabled, and `make ablation` compares ranking methods.
 
-Extractive answers, current configuration
-([hybrid](eval/results/2026-12-05.json), [BM25-only](eval/results/2026-12-05-bm25.json)):
+The splits:
+* `dev` (22 questions) is the only split used for tuning.
+* Five held-out splits, each committed to git before the change it measures:
+  * `test` (30): the main numbers;
+  * `test2` (20): Chinese questions about English cases;
+  * `test3` (24): English questions about Chinese notes;
+  * `test4` (24): written before the fusion change;
+  * `test5` (20): written before the answerability check.
 
-| Hybrid | dev | **test** | test2 | test3 | test4 |
-|---|---|---|---|---|---|
-| Hit@3 | 1.00 | **1.00** | 1.00 | 1.00 | 1.00 |
-| MRR | 0.97 | **0.93** | 0.97 | 0.95 | 1.00 |
-| Citation accuracy | 0.97 | **0.85** | 0.91 | 0.92 | 0.93 |
-| Refusal rate (should-refuse) | 1.00 | **1.00** | 0.75 | 0.75 | 1.00 |
-| False refusals (answerable) | 0.00 | **0.09** | 0.00 | 0.15 | 0.00 |
+Should-refuse questions are EMC-adjacent on purpose (ESD, surge, CISPR 25, MIL-STD-461,
+FCC Part 15).
 
-| BM25-only | dev | **test** | test2 | test3 | test4 |
-|---|---|---|---|---|---|
-| Hit@3 | 1.00 | **1.00** | 1.00 | 1.00 | 1.00 |
-| MRR | 0.97 | **0.98** | 0.97 | 0.98 | 1.00 |
-| Citation accuracy | 0.94 | **0.94** | 0.96 | 0.83 | 0.93 |
-| Refusal rate (should-refuse) | 1.00 | **1.00** | 0.75 | 1.00 | 1.00 |
-| False refusals (answerable) | 0.00 | **0.18** | 0.25 | 0.40 | 0.05 |
+Hybrid mode, extractive answers, current configuration
+([hybrid](eval/results/2026-12-07.json), [BM25-only](eval/results/2026-12-07-bm25.json)):
+
+| Hybrid | dev | **test** | test2 | test3 | test4 | test5 |
+|---|---|---|---|---|---|---|
+| Hit@3 | 1.00 | **1.00** | 1.00 | 1.00 | 1.00 | 1.00 |
+| MRR | 0.97 | **0.93** | 0.97 | 0.95 | 1.00 | 1.00 |
+| nDCG@3 (graded) | 0.92 | **0.92** | 0.95 | 0.97 | 0.97 | 0.96 |
+| Citation accuracy, strict | 0.97 | **0.85** | 0.91 | 0.92 | 0.93 | 1.00 |
+| Citation accuracy, lenient | 1.00 | **0.95** | 1.00 | 0.95 | 0.98 | 1.00 |
+| Refusal rate (should-refuse) | 1.00 | **1.00** | 0.75 | 1.00 | 1.00 | 1.00 |
+| False refusals (answerable) | 0.00 | **0.09** | 0.00 | 0.15 | 0.00 | 0.00 |
 
 How it got here, each round measured on a split written before it:
 
@@ -177,16 +200,24 @@ How it got here, each round measured on a split written before it:
 | 2 | Chinese `summary_zh` on cases | test2 citation accuracy 0.54 → 0.67, Hit@3 0.94 → 1.00 |
 | 3 | `EN:` line per note section; secondary citations need 30 % term coverage | test3 citation accuracy 0.72 → 0.85, false refusals 0.25 → 0.20 |
 | 4 | Convex score fusion instead of reciprocal rank fusion | test4 MRR 0.85 → 1.00, citation accuracy 0.84 → 0.93 |
+| 5 | Refuse questions about standards the cited chunks don't name | test5 refusal rate 0.88 → 1.00 |
 
-The ablation finds that, on this corpus, the embedding model helps mostly with
-*grounding* rather than ranking. With it, cross-lingual questions are answered instead of
-refused: test3 false refusals are 0.15 vs 0.40 without it. Ranking by BM25 alone is about
-as good as the fused ranking, and plain RRF is worse than either.
+What the ablation found:
+* On this corpus the embedding model helps mostly with *grounding*, not ranking. With it,
+  cross-lingual questions are answered instead of refused: test3 false refusals are 0.15
+  with the model and 0.40 without it.
+* BM25 ranking alone is about as good as the fused ranking.
+* Plain RRF is worse than either.
 
-Remaining errors (details in the write-up):
-* a related note cited next to the right case (10 of 120);
+**Graded relevance.** The lenient metrics also count citations of a case's *related*
+notes, which come from a fixed per-case table (`eval/related_sources.yaml`). That table
+was written after the error analysis, so the strict numbers remain the headline.
+
+Remaining errors in hybrid mode, 19 of 140 (details in the write-up):
+* a related or extra source cited next to the right one (12);
 * paraphrased or exact-value questions refused (5);
-* two EMC-adjacent questions answered from a loosely related note (c17, d22).
+* one EMC-adjacent question answered (c17);
+* one wrong single citation (t03).
 
 The set is small and written by the author, so treat the numbers as a regression check,
 not a benchmark.

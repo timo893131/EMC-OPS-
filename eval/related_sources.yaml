@@ -1,0 +1,20 @@
+# Graded relevance for the RAG evaluation (used by nDCG@3 and lenient citation accuracy).
+#
+# Rule: for each demo case, the knowledge notes that explain its mechanism or its fix.
+# A question whose expected source is a case also counts these notes as "related"
+# (gain 1; expected sources have gain 2). The table is per case, not per question,
+# so it cannot be tuned to individual eval questions. It was written on 2026-12-07,
+# after the error analysis that showed related notes being cited, so the lenient
+# metrics are reported only next to the strict ones, never instead of them.
+CASE-001: [notes/clock-harmonics.md]
+CASE-002: [notes/spread-spectrum.md, notes/shielding-grounding.md, notes/clock-harmonics.md]
+CASE-003: [notes/dcdc-switching-noise.md]
+CASE-004: [notes/common-mode-cable.md, notes/shielding-grounding.md]
+CASE-005: [notes/common-mode-cable.md, notes/clock-harmonics.md]
+CASE-006: [notes/dcdc-switching-noise.md]
+CASE-007: [notes/clock-harmonics.md]
+CASE-008: [notes/clock-harmonics.md]
+CASE-009: [notes/common-mode-cable.md]
+CASE-010: [notes/spread-spectrum.md, notes/measurement-practice.md]
+CASE-011: [notes/shielding-grounding.md]
+CASE-012: [notes/shielding-grounding.md]
