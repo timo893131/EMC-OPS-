@@ -343,3 +343,35 @@ def test_service_uses_configured_fusion(ops) -> None:  # type: ignore[no-untyped
     st = ops.settings
     assert (f.method, f.alpha, f.rrf_k) == (st.rag_fusion, st.rag_fusion_alpha, st.rag_rrf_k)
     assert st.rag_fusion == "convex"
+
+
+def test_named_standards_are_extracted_and_normalised() -> None:
+    from emc_labops.rag.answer import named_standards
+
+    assert named_standards("IEC61000-4-2 與 IEC 61000-3-2") == {"IEC 61000-4-2", "IEC 61000-3-2"}
+    assert named_standards("MIL-STD-461 CE102, CISPR 25, EN 55035") == {
+        "MIL-STD 461",
+        "CISPR 25",
+        "EN 55035",
+    }
+    assert named_standards("FCC Part 15 Class B") == {"FCC PART 15"}
+    # ordinary EMC text has no designations
+    assert named_standards("USB3 2.4 GHz, 0.5% down-spread, open 2 MHz") == set()
+
+
+def test_question_about_a_missing_standard_is_refused() -> None:
+    chunks = [
+        *CHUNKS,
+        Chunk("notes/esd.md", "note", "ESD", "IEC 61000-4-2", "IEC 61000-4-2 接觸放電測試流程。"),
+    ]
+    idx = KnowledgeIndex(chunks)
+    # the notes talk about 展頻 and QP, but never about CISPR 16-1-1
+    q = "CISPR 16-1-1 的展頻時脈 QP 讀值規定是什麼？"
+    # a low coverage bar isolates the standard check from the grounding check
+    on = Thresholds(min_coverage=0.1)
+    off = Thresholds(min_coverage=0.1, require_named_standards=False)
+    assert answer_question(idx, q, thresholds=on).refused
+    assert not answer_question(idx, q, thresholds=off).refused
+    # a chunk that names the standard can still answer
+    a = answer_question(idx, "IEC 61000-4-2 接觸放電測試流程")
+    assert not a.refused and a.citations[0].source == "notes/esd.md"

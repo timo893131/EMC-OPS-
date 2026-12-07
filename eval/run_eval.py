@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from emc_labops.config import load_settings  # noqa: E402
-from emc_labops.rag.evaluate import load_questions, run  # noqa: E402
+from emc_labops.rag.evaluate import SPLITS, load_questions, load_related, run  # noqa: E402
 from emc_labops.services import LabOps  # noqa: E402
 
 
@@ -33,10 +33,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=ROOT / "eval" / "results")
     ap.add_argument("--demo-dir", type=Path, default=ROOT / "data" / "demo")
     ap.add_argument("--k", type=int, default=3)
+    ap.add_argument("--related", type=Path, default=ROOT / "eval" / "related_sources.yaml")
     ap.add_argument("--suffix", default="", help="appended to the date in the file name")
     ap.add_argument(
         "--split",
-        choices=["dev", "test", "test2", "test3", "test4"],
+        choices=SPLITS,
         help="evaluate one split only",
     )
     ap.add_argument(
@@ -96,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
         questions = load_questions(args.questions)
         if args.split:
             questions = [q for q in questions if q.split == args.split]
-        report = run(ops, questions, k=args.k)
+        report = run(ops, questions, k=args.k, related=load_related(args.related))
         ops.db.engine.dispose()
 
     today = dt.date.today().isoformat()
@@ -106,11 +107,19 @@ def main(argv: list[str] | None = None) -> int:
     path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     m = report.metrics
     print(f"retrieval mode: {m['retrieval_mode']}  answers: {m['answer_generator']}")
-    keys = (f"hit_at_{args.k}", "mrr", "citation_accuracy", "refusal_rate", "false_refusal_rate")
-    print(f"{'':>20}  {'all':>6}  " + "  ".join(f"{s:>6}" for s in m["by_split"]))
+    keys = (
+        f"hit_at_{args.k}",
+        "mrr",
+        f"ndcg_at_{args.k}",
+        "citation_accuracy",
+        "citation_accuracy_lenient",
+        "refusal_rate",
+        "false_refusal_rate",
+    )
+    print(f"{'':>25}  {'all':>6}  " + "  ".join(f"{s:>6}" for s in m["by_split"]))
     for key in keys:
         cols = [m[key]] + [v[key] for v in m["by_split"].values()]
-        print(f"{key:>20}: " + "  ".join(f"{'-' if c is None else c:>6}" for c in cols))
+        print(f"{key:>25}: " + "  ".join(f"{'-' if c is None else c:>6}" for c in cols))
     print(f"wrote {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}")
     return 0
 

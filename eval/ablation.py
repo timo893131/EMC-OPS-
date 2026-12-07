@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from emc_labops.config import load_settings  # noqa: E402
-from emc_labops.rag.evaluate import load_questions, run  # noqa: E402
+from emc_labops.rag.evaluate import load_questions, load_related, run  # noqa: E402
 from emc_labops.rag.index import Fusion  # noqa: E402
 from emc_labops.services import LabOps  # noqa: E402
 
@@ -33,7 +33,7 @@ VARIANTS: list[tuple[str, Fusion]] = [
     ("RRF k=60, BM25 weight 2", Fusion("rrf", 60, 2.0)),
     ("Convex α=0.6 (default)", Fusion("convex", alpha=0.6)),
 ]
-METRICS = ("hit_at_3", "mrr", "citation_accuracy", "false_refusal_rate")
+METRICS = ("hit_at_3", "mrr", "ndcg_at_3", "citation_accuracy", "false_refusal_rate")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -65,9 +65,10 @@ def main(argv: list[str] | None = None) -> int:
             print("the ablation needs the embedding model: run `make model` first")
             return 1
         questions = load_questions(ROOT / "eval" / "questions.yaml")
+        related = load_related(ROOT / "eval" / "related_sources.yaml")
         for name, fusion in VARIANTS:
             idx.fusion = fusion
-            m = run(ops, questions).metrics
+            m = run(ops, questions, related=related).metrics
             results.append({"variant": name, "fusion": asdict(fusion), "metrics": m})
         ops.db.engine.dispose()
 

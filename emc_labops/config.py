@@ -34,6 +34,7 @@ class Settings(BaseModel):
     rag_min_cosine: float = 0.55
     rag_max_cosine_gap: float | None = 0.1
     rag_min_secondary_coverage: float | None = 0.3
+    rag_require_named_standards: bool = True
     rag_fusion: Literal["rrf", "convex", "lexical", "dense"] = "convex"
     rag_rrf_k: int = 60
     rag_rrf_lexical_weight: float = 1.0
