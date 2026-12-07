@@ -32,7 +32,7 @@ class Question(BaseModel):
     question: str
     expected_sources: list[str] = Field(default_factory=list)
     should_refuse: bool = False
-    split: Literal["dev", "test", "test2", "test3", "test4"] = "dev"
+    split: Literal["dev", "test", "test2", "test3", "test4", "test5"] = "dev"
 
 
 def load_questions(path: Path) -> list[Question]:
@@ -102,7 +102,7 @@ def run(ops: LabOps, questions: list[Question], k: int = 3) -> EvalReport:
         **_metrics(rows, k),
         "by_split": {
             split: _metrics([r for r in rows if r["split"] == split], k)
-            for split in ("dev", "test", "test2", "test3", "test4")
+            for split in ("dev", "test", "test2", "test3", "test4", "test5")
             if any(r["split"] == split for r in rows)
         },
         "retrieval_mode": idx.mode,

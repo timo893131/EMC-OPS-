@@ -36,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--suffix", default="", help="appended to the date in the file name")
     ap.add_argument(
         "--split",
-        choices=["dev", "test", "test2", "test3", "test4"],
+        choices=["dev", "test", "test2", "test3", "test4", "test5"],
         help="evaluate one split only",
     )
     ap.add_argument(
