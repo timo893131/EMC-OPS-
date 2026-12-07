@@ -375,3 +375,14 @@ def test_question_about_a_missing_standard_is_refused() -> None:
     # a chunk that names the standard can still answer
     a = answer_question(idx, "IEC 61000-4-2 接觸放電測試流程")
     assert not a.refused and a.citations[0].source == "notes/esd.md"
+
+
+def test_snippet_quotes_the_question_language() -> None:
+    from emc_labops.rag.answer import snippet
+
+    c = Chunk(
+        "notes/ssc.md", "note", "展頻", "原理", "QP 讀值比 PK 低。\n\nEN: QP reads lower than PK."
+    )
+    assert "QP reads" not in snippet(c, "為什麼 QP 讀值比 PK 低？")
+    en = snippet(c, "Why does QP read lower than PK?")
+    assert "QP reads lower than PK" in en and "EN:" not in en

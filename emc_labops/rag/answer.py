@@ -97,13 +97,20 @@ def grounded(hit: Hit, th: Thresholds) -> bool:
     return hit.cosine is not None and hit.cosine >= th.min_cosine
 
 
+_CJK = re.compile(r"[\u4e00-\u9fff]")
 _SENT = re.compile(r"(?<=[。！？；])\s*|(?<=[.!?;])\s+|\n+")
 
 
 def snippet(chunk: Chunk, question: str, max_chars: int = 220) -> str:
     """The sentences of ``chunk`` that share the most terms with the question."""
     q = set(tokenize(question))
-    sents = [s.strip(" -\t") for s in _SENT.split(chunk.text) if s and s.strip(" -\t")]
+    text = chunk.text
+    if _CJK.search(question):
+        # a Chinese question quotes the Chinese text, not its English translation line
+        text = "\n".join(line for line in text.splitlines() if not line.startswith("EN: "))
+    else:
+        text = text.replace("\nEN: ", "\n")
+    sents = [s.strip(" -\t") for s in _SENT.split(text) if s and s.strip(" -\t")]
     if not sents:
         return ""
     ranked = sorted(range(len(sents)), key=lambda i: (-len(q & set(tokenize(sents[i]))), i))

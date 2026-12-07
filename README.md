@@ -41,7 +41,8 @@ on-premises deployment: one `docker compose up`, no outbound network needed.
 | ![Spectrum with limit lines and worst points](docs/img/spectrum.png) | ![Before/after compare report](docs/img/compare-report.png) |
 
 Demo video (90 s, silent with captions): [`docs/media/demo.mp4`](docs/media/demo.mp4) ·
-Q&A with citations: [`docs/img/ask.png`](docs/img/ask.png)
+Q&A with citations: [`docs/img/ask.png`](docs/img/ask.png) ·
+Acceptance checklist against the spec: [`docs/acceptance.md`](docs/acceptance.md)
 
 ## Quick start (Docker)
 
@@ -114,8 +115,8 @@ last column.
 
 | What | Result | Reproduce |
 |---|---|---|
-| Import + analysis of a 10,009-point RE scan, full service path (parse, store in SQLite, evaluate) | **0.73 s** median of 5 on Python 3.13 (core parse 0.05 s + evaluate 0.50 s); **0.88 s** on Python 3.12 from a fresh clone | `make bench` |
-| Tests | **168** passed (unit, API, golden reports, MCP over stdio, eval) | `make test` |
+| Import + analysis of a 10,009-point RE scan, full service path (parse, store in SQLite, evaluate) | **0.73 s** median of 5 on Python 3.13 (core parse 0.05 s + evaluate 0.50 s); **0.88–1.08 s** on Python 3.12 across two fresh-clone runs | `make bench` |
+| Tests | **169** passed (unit, API, golden reports, MCP over stdio, eval) | `make test` |
 | Coverage | **96 %** overall, **99 %** for `emc_labops/core` | `make cov` |
 | RAG Hit@3 / MRR / nDCG@3, **held-out test split** (30 questions) | **1.00 / 0.93 / 0.92** hybrid · **1.00 / 0.98 / 0.93** BM25-only | `make model && make eval` / `make eval-bm25` |
 | RAG citation accuracy, test split (strict · lenient) | **0.85 · 0.95** hybrid · **0.94 · 0.96** BM25-only | `make eval` / `make eval-bm25` |
