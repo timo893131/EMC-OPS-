@@ -18,13 +18,13 @@
 | M1 | NEEDS_QP | `tests/unit/test_margin.py::test_needs_qp_when_pk_over_qp_limit_without_qp` | ✅ |
 | M1 | 諧波推測 | `tests/unit/test_harmonics.py` | ✅ |
 | M1 | hypothesis：measured 上升時 margin 單調下降 | `tests/unit/test_margin.py::test_margin_monotonically_decreases_with_measured` | ✅ |
-| M1 | CLI `emc-labops analyze run.csv` | `emc-labops analyze data/demo/AUR-EVT-RE.csv`；`tests/unit/test_cli.py` | ✅ |
+| M1 | CLI `emc-labops analyze run.csv` | `emc-labops analyze data/demo/runs/AUR-EVT-RE.csv`；`tests/unit/test_cli.py` | ✅ |
 | M2 服務與報告 | API 測試通過 | `tests/api/test_api.py`、`tests/api/test_pages.py` | ✅ |
 | M2 | 報告 golden file 測試 | `tests/golden/test_reports_golden.py` | ✅ |
 | M2 | 乾淨環境 `docker compose up` 後 5 分鐘內走完「上傳 → 分析 → 比對 → 下載報告」 | CI `docker` job 每次 push 都 build 映像並等 `/health` 回 200；流程本身由 `tests/api/test_api.py`（upload / compare / reports）覆蓋 | ✅ CI · 👤 建議驗收時本機實際跑一次 |
 | CS50 | 2026/12/31 23:59 UTC 前提交 3 分鐘內影片 | — | 👤 |
 | M3 案例庫、RAG、MCP | `make eval` 產出 Hit@3、引用正確率、拒答率 | `make eval` → `eval/results/2026-12-07.json`（另含 MRR、nDCG@3、誤拒率） | ✅ |
-| M3 | MCP 工具能在 MCP client 中實際呼叫 | `tests/unit/test_mcp.py::test_stdio_server_process` 以官方 SDK client 透過 stdio 呼叫全部工具 | ✅ · 👤 Claude Desktop 實機截圖 |
+| M3 | MCP 工具能在 MCP client 中實際呼叫 | `tests/unit/test_mcp.py`：以官方 MCP SDK client 呼叫全部 5 個工具（`test_tool_calls`），並以 stdio 子行程實際啟動 server（`test_stdio_server_process`） | ✅ · 👤 Claude Desktop 實機截圖 |
 | M4 收尾 | CI 全綠 | GitHub Actions `CI`（test + docker 兩個 job） | ✅ |
 | M4 | README、架構圖 | `README.md`、`docs/architecture.md` | ✅ |
 | M4 | 90 秒 demo 影片 | `docs/media/demo.mp4`（無聲加字幕；問答畫面是較早版本） | ✅ · 👤 可視需要重錄有旁白版本 |

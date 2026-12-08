@@ -288,6 +288,9 @@ Extractive answers ([hybrid](../eval/results/2026-12-07.json),
   round got a new split.
 * **Related labels written after the errors were seen.** The lenient metrics are a
   supplement; every decision used the strict ones.
+* **Hit@3 is saturated.** It is 1.00 on every split in the final configuration, so it
+  cannot rank variants any more; comparisons use MRR, nDCG@3, citation accuracy and
+  false refusals. A harder question set would be needed to see top-3 misses again.
 * **Retrieval only.** LLM answers (optional) are not scored; the evaluation measures what
   the extractive pipeline retrieves and cites.
 
