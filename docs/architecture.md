@@ -25,8 +25,8 @@ flowchart LR
     subgraph RAG["rag"]
         direction TB
         R1["index: chunk notes + cases"]
-        R2["BM25 (CJK bigrams) ⊕ Qdrant vectors<br/>local ONNX embedder → RRF"]
-        R3["answer: citations or 「資料庫中找不到依據」<br/>extractive · optional Claude"]
+        R2["BM25 (CJK bigrams) ⊕ Qdrant vectors<br/>local ONNX embedder → convex score fusion"]
+        R3["answer: grounding + citation filters + answerability<br/>citations or 「資料庫中找不到依據」<br/>extractive · optional Claude"]
     end
     K --> R1
     DB --> R1
@@ -37,7 +37,7 @@ flowchart LR
     SVC --> REP["Reports<br/>HTML · PDF (WeasyPrint) · Excel"]
     SVC --> MCP["MCP server (stdio)<br/>5 read-only tools"]
     SVC --> CLI["CLI<br/>analyze · compare · harmonics · ask"]
-    SVC --> EV["eval/run_eval.py<br/>Hit@3 · citation acc. · refusal"]
+    SVC --> EV["eval/run_eval.py · ablation.py<br/>Hit@3 · MRR · nDCG · citation acc. · refusal"]
 
     MCP --> AG["AI agent / MCP client"]
 ```
@@ -50,7 +50,7 @@ flowchart LR
 | Core | `emc_labops/core` | Pure functions on `Decimal`; no I/O, no DB. All EMC rules live here (margin, verdict, peak selection, compare alignment, harmonic candidates). Type-checked with `mypy --strict`. |
 | Persistence | `emc_labops/db` | SQLAlchemy 2 models, Alembic migrations applied at start. A verdict summary is cached on each run. |
 | Service | `emc_labops/services.py` | The only entry point for API, pages, reports, CLI, MCP and eval, so they cannot disagree. |
-| RAG | `emc_labops/rag` | Index built in memory on first query and after a case is added. Works BM25-only when the embedding model is absent; the LLM is optional and its answer must cite. |
+| RAG | `emc_labops/rag` | Index built in memory on first query and after a case is added. Works BM25-only when the embedding model is absent; the LLM is optional and its answer must cite. How it was evaluated and tuned: [`rag-evaluation.md`](rag-evaluation.md). |
 | Interfaces | `api/`, `web/`, `reports/`, `mcp_server.py`, `cli.py` | Thin adapters. MCP tools reuse the REST response schemas and are read-only. |
 
 ## Request flow: upload → verdict
